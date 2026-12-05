@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "hoom",
+  "version": "_PLACEHOLDER_VERSION",
+  "description": "Browser-mediated OIDC login: register identity provider accounts from the provider's own page, then sign in to sites without provider-controlled buttons.",
+  "homepage_url": "https://github.com/andrewbaxter/hoom",
+  "action": {
+    "default_title": "hoom",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

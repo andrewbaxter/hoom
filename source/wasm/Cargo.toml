@@ -1,0 +1,47 @@
+[package]
+name = "wasm"
+version = "0.1.0"
+edition = "2024"
+license = "ISC"
+
+[dependencies]
+base64 = "0.22"
+console_error_panic_hook = "0.1"
+gloo = { version = "0.12", features = ["futures"] }
+hoom_protocol = { path = "../protocol" }
+js-sys = "0.3"
+rooting = { version = "0.2", features = ["futures"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = [
+    "Document",
+    "Element",
+    "Headers",
+    "HtmlElement",
+    "HtmlImageElement",
+    "HtmlInputElement",
+    "HtmlSelectElement",
+    "Location",
+    "Request",
+    "RequestCredentials",
+    "RequestInit",
+    "RequestMode",
+    "Response",
+    "Url",
+    "Window",
+] }
+
+[build-dependencies]
+convert_case = "0.12"
+genemichaels-lib = "0.12"
+proc-macro2 = "1"
+quote = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[lints.clippy]
+all = "allow"

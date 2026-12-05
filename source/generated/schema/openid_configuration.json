@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenidConfiguration",
+  "type": "object",
+  "properties": {
+    "authorization_endpoint": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "authorization_endpoint"
+  ]
+}

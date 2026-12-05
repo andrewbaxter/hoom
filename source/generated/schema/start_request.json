@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StartRequest",
+  "type": "object",
+  "properties": {
+    "discovery": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "provider"
+  ]
+}

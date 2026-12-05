@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+cd "$(git rev-parse --show-toplevel)"
+lint=$(command -v rust-ai-lint || echo "$HOME/.local/bin/rust-ai-lint")
+if [ ! -x "$lint" ]; then
+    echo "pre-commit: rust-ai-lint is not installed; see docs/building.md" >&2
+    exit 1
+fi
+python3 .githooks/strip_comments.py
+exec "$lint"

@@ -1,0 +1,38 @@
+[
+  {
+    "origin": "https://accounts.google.com",
+    "name": "Google",
+    "discovery": [],
+    "authorization_endpoint": null,
+    "account_hint": "Google account email",
+    "prefill_meta": null
+  },
+  {
+    "origin": "https://appleid.apple.com",
+    "name": "Apple",
+    "discovery": [],
+    "authorization_endpoint": null,
+    "account_hint": "Apple Account email",
+    "prefill_meta": null
+  },
+  {
+    "origin": "https://login.microsoftonline.com",
+    "name": "Microsoft",
+    "discovery": [
+      "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+      "https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration",
+      "https://login.microsoftonline.com/organizations/v2.0/.well-known/openid-configuration"
+    ],
+    "authorization_endpoint": null,
+    "account_hint": "Microsoft account, work or school email",
+    "prefill_meta": null
+  },
+  {
+    "origin": "https://github.com",
+    "name": "GitHub",
+    "discovery": [],
+    "authorization_endpoint": "https://github.com/login/oauth/authorize",
+    "account_hint": "GitHub username",
+    "prefill_meta": "user-login"
+  }
+]

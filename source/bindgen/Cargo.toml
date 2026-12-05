@@ -1,0 +1,12 @@
+[package]
+name = "bindgen"
+version = "0.1.0"
+edition = "2024"
+license = "ISC"
+
+[dependencies]
+aargvark = "0.13"
+wasm-bindgen-cli-support = "=0.2.130"
+
+[lints.clippy]
+all = "allow"

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LoginMeta",
+  "type": "object",
+  "properties": {
+    "open": {
+      "type": "boolean"
+    },
+    "providers": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "string"
+      }
+    },
+    "start": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "start"
+  ]
+}
