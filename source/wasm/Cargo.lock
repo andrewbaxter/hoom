@@ -147,6 +147,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
+name = "defer"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "930c7171c8df9fb1782bdf9b918ed9ed2d33d1d22300abb754f9085bc48bf8e8"
+
+[[package]]
 name = "derive_more"
 version = "2.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -581,6 +587,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "glove"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ce6622847b3d3b2137f73203f0445682949c38cf9f4de7598e53233d96bbc05"
+dependencies = [
+ "defer",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -590,10 +608,33 @@ checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 name = "hoom_protocol"
 version = "0.1.0"
 dependencies = [
+ "glove",
  "schemars",
  "serde",
  "serde_json",
  "url",
+]
+
+[[package]]
+name = "hoom_wasm"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "console_error_panic_hook",
+ "convert_case 0.12.0",
+ "genemichaels-lib",
+ "gloo",
+ "glove",
+ "hoom_protocol",
+ "js-sys",
+ "proc-macro2",
+ "quote",
+ "rooting",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]
@@ -1429,27 +1470,6 @@ name = "wasi"
 version = "0.11.1+wasi-snapshot-preview1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
-
-[[package]]
-name = "wasm"
-version = "0.1.0"
-dependencies = [
- "base64",
- "console_error_panic_hook",
- "convert_case 0.12.0",
- "genemichaels-lib",
- "gloo",
- "hoom_protocol",
- "js-sys",
- "proc-macro2",
- "quote",
- "rooting",
- "serde",
- "serde_json",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
 
 [[package]]
 name = "wasm-bindgen"

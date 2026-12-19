@@ -1,0 +1,115 @@
+{
+  "manifest_description": {
+    "message": "Remembers how you logged into each site."
+  },
+  "options_title": {
+    "message": "Hoom: Options",
+    "description": "Browser tab title of the options page."
+  },
+  "js_loading": {
+    "message": "Loading..."
+  },
+  "js_remove": {
+    "message": "Remove"
+  },
+  "js_suggestion_button_title": {
+    "message": "Opens the provider in a new tab"
+  },
+  "badge_register": {
+    "message": "ID",
+    "description": "Toolbar badge (at most 4 characters) on pages where an account can be registered."
+  },
+  "badge_sign_in": {
+    "message": "IN",
+    "description": "Toolbar badge (at most 4 characters) on pages that accept Hoom login."
+  },
+  "popup_tab_blocked": {
+    "message": "The browser blocked Hoom on this page."
+  },
+  "popup_not_secure": {
+    "message": "Hoom only works on https pages (and http pages on localhost)."
+  },
+  "popup_no_access": {
+    "message": "Hoom can't access this page. Try reloading it; if that doesn't help, the browser blocks extensions here."
+  },
+  "popup_page_changed": {
+    "message": "The page changed while the popup was opening; close it and try again."
+  },
+  "popup_page_meta_invalid": {
+    "message": "This page is configured incorrectly: <meta name=\"$META_NAME$\"> is invalid: $ERROR$",
+    "placeholders": {
+      "meta_name": { "content": "$1", "example": "hoom-login" },
+      "error": { "content": "$2", "example": "missing field `start`" }
+    }
+  },
+  "popup_nothing": {
+    "message": "This page doesn't offer Hoom account recording or login."
+  },
+  "register_title": {
+    "message": "Record account"
+  },
+  "register_notice_new": {
+    "message": "Record this account so you can use it to log into sites that are compatible with it."
+  },
+  "register_notice_existing": {
+    "message": "This account is already recorded."
+  },
+  "register_button_add": {
+    "message": "Add account"
+  },
+  "register_button_update": {
+    "message": "Update account"
+  },
+  "sign_in_title": {
+    "message": "Sign in"
+  },
+  "sign_in_no_accounts_suggestions": {
+    "message": "None of your recorded accounts are supported here. The below identity providers are supported - click on one to open it in a new tab, sign in, then open Hoom to record your account."
+  },
+  "sign_in_no_accounts_open": {
+    "message": "This site accepts Hoom login with any identity provider that supports open login, but you have no recorded accounts. Sign in to a provider supporting open login, then open Hoom to record your account."
+  },
+  "sign_in_no_providers": {
+    "message": "This site is misconfigured - it accepts Hoom login, but lists no usable providers."
+  },
+  "sign_in_suggestion": {
+    "message": "Register an account"
+  },
+  "sign_in_ignored_provider": {
+    "message": "Ignored provider listed by this site: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Only https origins (or http on localhost) are allowed, got [http://example.com]"
+      }
+    }
+  },
+  "sign_in_start_rejected": {
+    "message": "$SITE$ couldn't start the sign-in: $ERROR$",
+    "placeholders": {
+      "site": { "content": "$1", "example": "https://forge.example.com" },
+      "error": { "content": "$2", "example": "unknown provider" }
+    }
+  },
+  "options_accounts_title": {
+    "message": "Accounts"
+  },
+  "options_accounts_empty": {
+    "message": "You have no recorded accounts. Sign in at your identity provider, then open Hoom to record your account."
+  },
+  "options_account_used__one": {
+    "message": "$ORIGIN$ · used on $COUNT$ site",
+    "description": "Plural message: provide one key per plural category of your language (__zero, __one, __two, __few, __many, __other); __other is required.",
+    "placeholders": {
+      "origin": { "content": "$1", "example": "https://github.com" },
+      "count": { "content": "$2", "example": "1" }
+    }
+  },
+  "options_account_used__other": {
+    "message": "$ORIGIN$ · used on $COUNT$ sites",
+    "placeholders": {
+      "origin": { "content": "$1", "example": "https://github.com" },
+      "count": { "content": "$2", "example": "3" }
+    }
+  }
+}

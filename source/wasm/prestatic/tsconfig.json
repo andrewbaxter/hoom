@@ -9,5 +9,5 @@
     "strict": true,
     "types": []
   },
-  "include": ["*.js", "*.d.ts", "../static/*.js", "../../generated/*.d.ts"]
+  "include": ["*.js", "*.d.ts", "../../generated/*.d.ts"]
 }

@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "defer"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "930c7171c8df9fb1782bdf9b918ed9ed2d33d1d22300abb754f9085bc48bf8e8"
+
+[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -29,9 +35,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "glove"
+version = "0.5.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ce6622847b3d3b2137f73203f0445682949c38cf9f4de7598e53233d96bbc05"
+dependencies = [
+ "defer",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hoom_protocol"
 version = "0.1.0"
 dependencies = [
+ "glove",
  "schemars",
  "serde",
  "serde_json",

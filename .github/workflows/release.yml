@@ -49,6 +49,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "hoom $GITHUB_REF_NAME" --verify-tag \
+          gh release create "$GITHUB_REF_NAME" --title "Hoom $GITHUB_REF_NAME" --verify-tag \
             --notes "Unpacked-extension zips for Chrome and Firefox. Store listings are submitted separately." \
             assets/*

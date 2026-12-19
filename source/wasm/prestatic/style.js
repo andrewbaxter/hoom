@@ -114,8 +114,11 @@
     }
     for (const [p, f1] of Object.entries(f)) {
       const suffix = p;
-      globalStyle.insertRule(`.${id1}${suffix} {}`, 0);
-      f1(/** @type { CSSStyleRule } */ (globalStyle.cssRules[0]).style);
+      const i = globalStyle.insertRule(
+        `.${id1}${suffix} {}`,
+        globalStyle.cssRules.length,
+      );
+      f1(/** @type { CSSStyleRule } */ (globalStyle.cssRules[i]).style);
     }
     staticStyles.add(id1);
     return id1;
@@ -205,8 +208,8 @@
 
   const classStateThinking = s("state_thinking", {
     "": (s) => {
-      s.opacity = "0.5";
-      s.pointerEvents = "none";
+      s.setProperty("opacity", "0.5", "important");
+      s.setProperty("pointer-events", "none", "important");
     },
   });
   presentation.classStateThinking = () => ({ value: classStateThinking });
@@ -229,7 +232,7 @@
                 },
               })
             :
-              s("root_page", {
+              s("root_options", {
                 "": (s) => {
                   s.maxWidth = "16cm";
                   s.margin = "0 auto";
@@ -242,67 +245,21 @@
     ),
   });
 
-  presentation.contPage = (args) => ({
+  presentation.contViewBody = (args) => ({
     root: e(
       "div",
       {},
       {
-        styles_: [vboxStyle],
-        children_: [
-          e(
-            "div",
-            {},
-            {
-              styles_: [
-                hboxStyle,
-                s("page_head", {
-                  "": (s) => {
-                    s.padding = `calc(${varSPad} * 0.6) ${varSPad}`;
-                    s.borderBottom = `1px solid ${varCBorder}`;
-                    s.background = varCBackgroundRaised;
-                    s.position = "sticky";
-                    s.top = "0";
-                    s.gap = varSGap;
-                  },
-                }),
-              ],
-              children_: [
-                e(
-                  "h1",
-                  { textContent: args.title },
-                  {
-                    styles_: [
-                      s("page_title", {
-                        "": (s) => {
-                          s.flexGrow = "1";
-                          s.fontWeight = "600";
-                          s.fontSize = "13pt";
-                        },
-                      }),
-                    ],
-                  },
-                ),
-                ...args.menu,
-              ],
+        styles_: [
+          vboxStyle,
+          s("view_body", {
+            "": (s) => {
+              s.padding = varSPad;
+              s.gap = `calc(${varSPad} * 1.2)`;
             },
-          ),
-          e(
-            "div",
-            {},
-            {
-              styles_: [
-                vboxStyle,
-                s("page_body", {
-                  "": (s) => {
-                    s.padding = varSPad;
-                    s.gap = `calc(${varSPad} * 1.2)`;
-                  },
-                }),
-              ],
-              children_: args.children,
-            },
-          ),
+          }),
         ],
+        children_: args.children,
       },
     ),
   });
@@ -388,7 +345,7 @@
   presentation.leafAsyncBlock = () => ({
     root: e(
       "div",
-      { textContent: "Loading…" },
+      { textContent: browser.i18n.getMessage("js_loading") },
       {
         styles_: [
           s("async_block", {
@@ -414,22 +371,6 @@
   });
   presentation.leafErrBlock = (args) => ({
     root: e("div", { textContent: args.data }, { styles_: [errStyle] }),
-  });
-
-  presentation.leafText = (args) => ({
-    root: e(
-      "p",
-      { textContent: args.text },
-      {
-        styles_: [
-          s("text", {
-            "": (s) => {
-              s.lineHeight = "1.4";
-            },
-          }),
-        ],
-      },
-    ),
   });
 
   presentation.leafNotice = (args) => ({
@@ -486,86 +427,6 @@
     ),
   });
 
-  presentation.leafInput = (args) => ({
-    root: e(
-      "input",
-      {
-        type: "text",
-        placeholder: args.placeholder,
-        value: args.value,
-        autocomplete: "off",
-        spellcheck: false,
-      },
-      {
-        styles_: [
-          s("input", {
-            "": (s) => {
-              s.padding = `calc(${varSPad} * 0.45) calc(${varSPad} * 0.7)`;
-              s.borderRadius = varSRadius;
-              s.border = `1px solid ${varCBorder}`;
-              s.background = varCBackgroundRaised;
-              s.width = "100%";
-            },
-            ":focus-visible": (s) => {
-              s.outline = `2px solid ${varCAccent}`;
-            },
-            "::placeholder": (s) => {
-              s.color = varCForegroundMuted;
-            },
-          }),
-        ],
-      },
-    ),
-  });
-
-  presentation.leafSelect = (args) => ({
-    root: e(
-      "select",
-      {},
-      {
-        styles_: [
-          s("select", {
-            "": (s) => {
-              s.padding = `calc(${varSPad} * 0.45) calc(${varSPad} * 0.7)`;
-              s.borderRadius = varSRadius;
-              s.border = `1px solid ${varCBorder}`;
-              s.background = varCBackgroundRaised;
-              s.color = varCForeground;
-              s.width = "100%";
-            },
-            ":focus-visible": (s) => {
-              s.outline = `2px solid ${varCAccent}`;
-            },
-          }),
-        ],
-        children_: args.options.map((o) => e("option", { textContent: o }, {})),
-      },
-    ),
-  });
-
-  presentation.leafLink = (args) => ({
-    root: e(
-      "a",
-      {
-        textContent: args.text,
-        href: args.link,
-        target: "_blank",
-        rel: "noopener noreferrer",
-      },
-      {
-        styles_: [
-          s("link", {
-            "": (s) => {
-              s.color = varCAccent;
-              s.textDecoration = "underline";
-              s.cursor = "pointer";
-            },
-          }),
-        ],
-      },
-    ),
-  });
-
   const menuButtonStyle = s("menu_button", {
     "": (s) => {
       s.width = "0.8cm";
@@ -582,14 +443,6 @@
       s.color = varCForeground;
     },
   });
-  presentation.leafMenuButtonManage = () => ({
-    root: e(
-      "button",
-      { title: "Manage registered accounts", ariaLabel: "Manage registered accounts" },
-      { styles_: [menuButtonStyle], children_: [icon(hoomIcons.settings)] },
-    ),
-  });
-
   const accountInner = /** @type {(args: { icon?: string, name: string, detail: string }) => HTMLElement[]} */ (
     args,
   ) => {
@@ -648,6 +501,7 @@
               "": (s) => {
                 s.flexGrow = "1";
                 s.minWidth = "0";
+                s.flexShrink = "1";
               },
             }),
           ],
@@ -761,7 +615,7 @@
   presentation.leafSuggestionButton = (args) => ({
     root: e(
       "button",
-      { title: "Opens the provider in a new tab" },
+      { title: browser.i18n.getMessage("js_suggestion_button_title") },
       {
         styles_: [hboxStyle, accountRowStyle, accountButtonStyle, accountFadedStyle],
         children_: [
@@ -796,7 +650,10 @@
   presentation.contAccountRow = (args) => {
     const del = e(
       "button",
-      { title: "Remove", ariaLabel: "Remove" },
+      {
+        title: browser.i18n.getMessage("js_remove"),
+        ariaLabel: browser.i18n.getMessage("js_remove"),
+      },
       { styles_: [menuButtonStyle], children_: [icon(hoomIcons.close)] },
     );
     return {

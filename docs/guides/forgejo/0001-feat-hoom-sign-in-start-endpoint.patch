@@ -1,9 +1,9 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: hoom <h6yn1ft3ckydtb@s.rendaw.me>
+From: Hoom <h6yn1ft3ckydtb@s.rendaw.me>
 Date: Sat, 14 Nov 2026 09:53:37 +0000
-Subject: [PATCH] feat: hoom sign-in start endpoint
+Subject: [PATCH] feat: Hoom sign-in start endpoint
 
-Add POST /user/hoom/start for the hoom browser extension
+Add POST /user/hoom/start for the Hoom browser extension
 (https://github.com/andrewbaxter/hoom), which replaces the sign-in buttons
 with a browser-side account chooser. Given the origin of a configured OAuth2
 source's authorization endpoint, it starts the same sign-in as the source's
@@ -53,7 +53,7 @@ index 682f09e..8d870da 100644
  	ctx.Data["PageIsSignIn"] = true
 diff --git a/routers/web/auth/hoom.go b/routers/web/auth/hoom.go
 new file mode 100644
-index 0000000..5444488
+index 0000000..36a8621
 --- /dev/null
 +++ b/routers/web/auth/hoom.go
 @@ -0,0 +1,114 @@
@@ -76,7 +76,7 @@ index 0000000..5444488
 +	"forgejo.org/services/context"
 +)
 +
-+// The hoom (https://github.com/andrewbaxter/hoom) browser extension replaces the
++// The Hoom (https://github.com/andrewbaxter/hoom) browser extension replaces the
 +// sign-in buttons with a browser-side account chooser. The sign-in page lists
 +// the accepted providers in a <meta name="hoom-login"> tag (rendered by a custom
 +// header template from ctx.Data["HoomLogin"]); when the user picks an account,
@@ -244,7 +244,7 @@ index 7549928..6f98510 100644
  
 diff --git a/services/auth/source/oauth2/hoom.go b/services/auth/source/oauth2/hoom.go
 new file mode 100644
-index 0000000..112d6f6
+index 0000000..6cdcd7b
 --- /dev/null
 +++ b/services/auth/source/oauth2/hoom.go
 @@ -0,0 +1,143 @@
@@ -253,7 +253,7 @@ index 0000000..112d6f6
 +
 +package oauth2
 +
-+// Support for hoom (https://github.com/andrewbaxter/hoom), a browser extension
++// Support for Hoom (https://github.com/andrewbaxter/hoom), a browser extension
 +// that replaces the sign-in buttons with a browser-side account chooser. It
 +// identifies a provider by the origin of its authorization endpoint, and only
 +// follows an authorization URL if it matches the endpoint the provider itself
@@ -274,7 +274,7 @@ index 0000000..112d6f6
 +	"github.com/markbates/goth"
 +)
 +
-+// originOf returns the origin of an http(s) URL as hoom writes it:
++// originOf returns the origin of an http(s) URL as Hoom writes it:
 +// scheme://host[:port], lower case, without the default port.
 +func originOf(u *url.URL) (string, error) {
 +	scheme := strings.ToLower(u.Scheme)
@@ -298,7 +298,7 @@ index 0000000..112d6f6
 +	return scheme + "://" + host, nil
 +}
 +
-+// ParseHoomProvider normalizes a provider id sent by the hoom extension, which
++// ParseHoomProvider normalizes a provider id sent by the Hoom extension, which
 +// must be a bare origin (no credentials, path, query or fragment).
 +func ParseHoomProvider(provider string) (string, error) {
 +	u, err := url.Parse(provider)
@@ -311,7 +311,7 @@ index 0000000..112d6f6
 +	return originOf(u)
 +}
 +
-+// OAuth 1.0a providers: hoom doesn't apply, and starting an attempt makes a
++// OAuth 1.0a providers: Hoom doesn't apply, and starting an attempt makes a
 +// network request, so they're skipped rather than probed.
 +var oauth1Providers = map[string]bool{"twitter": true}
 +
@@ -319,7 +319,7 @@ index 0000000..112d6f6
 +
 +// authorizationOrigin returns the origin of the authorization endpoint this
 +// source sends users to. For OpenID Connect that's where the discovery document
-+// is, which is also where hoom looks for it; it's taken from the configuration
++// is, which is also where Hoom looks for it; it's taken from the configuration
 +// so that a provider that was unreachable when Forgejo started is still offered
 +// (starting the sign-in registers it again, as for the sign-in buttons).
 +func (source *Source) authorizationOrigin() (string, error) {
@@ -357,7 +357,7 @@ index 0000000..112d6f6
 +}
 +
 +// HoomProviders maps the origin of each active OAuth2 source's authorization
-+// endpoint to the source. Since hoom identifies providers by origin alone,
++// endpoint to the source. Since Hoom identifies providers by origin alone,
 +// origins shared by several sources (e.g. two realms of one Keycloak) are left
 +// out, as are sources whose origin can't be determined.
 +func HoomProviders(ctx context.Context) (map[string]*auth.Source, error) {

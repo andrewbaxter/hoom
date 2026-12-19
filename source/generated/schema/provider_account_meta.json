@@ -1,24 +1,30 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "IdentityMeta",
+  "title": "ProviderAccountMeta",
   "type": "object",
   "properties": {
-    "account": {
+    "account_id": {
       "type": "string"
     },
-    "discovery": {
+    "display_name": {
       "type": [
         "string",
         "null"
       ]
     },
-    "icon": {
+    "icon_url": {
       "type": [
         "string",
         "null"
       ]
     },
-    "name": {
+    "oidc_discovery_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider_origin": {
       "type": [
         "string",
         "null"
@@ -26,6 +32,6 @@
     }
   },
   "required": [
-    "account"
+    "account_id"
   ]
 }

@@ -3,7 +3,7 @@
   "title": "StartRequest",
   "type": "object",
   "properties": {
-    "discovery": {
+    "oidc_discovery_url": {
       "type": [
         "string",
         "null"

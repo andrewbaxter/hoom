@@ -1,8 +1,8 @@
 use {
     hoom_protocol::{
-        IdentityMeta,
         LoginMeta,
         OpenidConfiguration,
+        ProviderAccountMeta,
         StartError,
         StartRequest,
         StartResponse,
@@ -18,20 +18,21 @@ use {
 };
 
 fn main() {
-    let out_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../generated/schema");
-    create_dir_all(&out_dir).unwrap();
+    let generated_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../generated");
+    let schema_dir = generated_dir.join("schema");
+    create_dir_all(&schema_dir).unwrap();
     for (
         name,
         schema,
     ) in [
-        ("identity_meta", schema_for!(IdentityMeta)),
+        ("provider_account_meta", schema_for!(ProviderAccountMeta)),
         ("login_meta", schema_for!(LoginMeta)),
         ("start_request", schema_for!(StartRequest)),
         ("start_response", schema_for!(StartResponse)),
         ("start_error", schema_for!(StartError)),
         ("openid_configuration", schema_for!(OpenidConfiguration)),
     ] {
-        let path = out_dir.join(format!("{}.json", name));
+        let path = schema_dir.join(format!("{}.json", name));
         write(&path, serde_json::to_string_pretty(&schema).unwrap()).unwrap();
         println!("Wrote {}", path.display());
     }

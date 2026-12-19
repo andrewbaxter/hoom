@@ -1,4 +1,5 @@
-pub mod known;
+pub mod ipc;
+pub mod known_providers;
 pub mod verify;
 
 use {
@@ -9,20 +10,8 @@ use {
     },
 };
 
-pub const META_NAME_IDENTITY: &str = "hoom-identity";
 pub const META_NAME_LOGIN: &str = "hoom-login";
-pub const OPENID_CONFIGURATION_PATH: &str = "/.well-known/openid-configuration";
-
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
-pub struct IdentityMeta {
-    pub account: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub discovery: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub icon: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-}
+pub const META_NAME_PROVIDER_ACCOUNT: &str = "hoom-provider-account";
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 pub struct LoginMeta {
@@ -39,6 +28,19 @@ pub struct OpenidConfiguration {
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+pub struct ProviderAccountMeta {
+    pub account_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oidc_discovery_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider_origin: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 pub struct StartError {
     pub error: String,
 }
@@ -46,7 +48,7 @@ pub struct StartError {
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 pub struct StartRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub discovery: Option<String>,
+    pub oidc_discovery_url: Option<String>,
     pub provider: String,
 }
 

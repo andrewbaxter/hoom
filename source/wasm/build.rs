@@ -10,21 +10,56 @@ use {
         quote,
     },
     std::{
+        collections::BTreeMap,
         env,
         fs::write,
         path::PathBuf,
     },
 };
 
-const ICONS: &[(&str, u32)] = &[("settings", 0xE8B8), ("close", 0xE5CD), ("personAdd", 0xE7FE)];
-
-struct Func<'a> {
-    args: Vec<(&'a str, &'a Type)>,
-    name: &'a str,
-    returns: Vec<(&'a str, &'a Type)>,
-}
-
 fn main() {
+    const ICONS: &[(&str, u32)] = &[("close", 0xE5CD), ("personAdd", 0xE7FE)];
+
+    struct Type {
+        mod_: TypeMod,
+        rust_type: TokenStream,
+        ts_type: String,
+    }
+
+    impl Eq for Type { }
+
+    impl PartialEq<Type> for Type {
+        fn eq(&self, other: &Type) -> bool {
+            return self.mod_ == other.mod_ && self.ts_type == other.ts_type;
+        }
+    }
+
+    #[derive(PartialEq, Eq)]
+    enum TypeMod {
+        Arr,
+        None,
+        Opt,
+    }
+
+    struct Func<'a> {
+        args: Vec<(&'a str, &'a Type)>,
+        name: &'a str,
+        returns: Vec<(&'a str, &'a Type)>,
+    }
+
+    fn write_generated(name: &str, contents: &str) {
+        let dir = PathBuf::from(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../generated");
+        if !dir.exists() {
+            return;
+        }
+        let path = dir.join(name);
+        if std::fs::read_to_string(&path).ok().as_ref() != Some(&contents.to_string()) {
+            if let Err(e) = write(&path, contents) {
+                println!("cargo:warning=Couldn't update {}: {}", path.display(), e);
+            }
+        }
+    }
+
     println!("cargo:rerun-if-changed=build.rs");
     let bool_ = Type {
         mod_: TypeMod::None,
@@ -38,11 +73,6 @@ fn main() {
     };
     let optstring_ = Type {
         mod_: TypeMod::Opt,
-        rust_type: string_.rust_type.clone(),
-        ts_type: string_.ts_type.clone(),
-    };
-    let arrstring_ = Type {
-        mod_: TypeMod::Arr,
         rust_type: string_.rust_type.clone(),
         ts_type: string_.ts_type.clone(),
     };
@@ -71,8 +101,8 @@ fn main() {
         args: vec![("popup", &bool_), ("children", &arrel_)],
         returns: vec![("root", &el_)],
     }, Func {
-        name: "contPage",
-        args: vec![("title", &string_), ("menu", &arrel_), ("children", &arrel_)],
+        name: "contViewBody",
+        args: vec![("children", &arrel_)],
         returns: vec![("root", &el_)],
     }, Func {
         name: "contSection",
@@ -95,32 +125,12 @@ fn main() {
         args: vec![("data", &string_)],
         returns: vec![("root", &el_)],
     }, Func {
-        name: "leafText",
-        args: vec![("text", &string_)],
-        returns: vec![("root", &el_)],
-    }, Func {
         name: "leafNotice",
         args: vec![("text", &string_)],
         returns: vec![("root", &el_)],
     }, Func {
         name: "leafButton",
         args: vec![("text", &string_), ("primary", &bool_)],
-        returns: vec![("root", &el_)],
-    }, Func {
-        name: "leafInput",
-        args: vec![("placeholder", &string_), ("value", &string_)],
-        returns: vec![("root", &el_)],
-    }, Func {
-        name: "leafSelect",
-        args: vec![("options", &arrstring_)],
-        returns: vec![("root", &el_)],
-    }, Func {
-        name: "leafLink",
-        args: vec![("text", &string_), ("link", &string_)],
-        returns: vec![("root", &el_)],
-    }, Func {
-        name: "leafMenuButtonManage",
-        args: vec![],
         returns: vec![("root", &el_)],
     }, Func {
         name: "leafAccountDisplay",
@@ -139,6 +149,39 @@ fn main() {
         args: vec![("icon", &optstring_), ("name", &string_), ("detail", &string_)],
         returns: vec![("root", &el_), ("delete", &el_)],
     }] {
+        fn rust_type(type_: &Type) -> TokenStream {
+            let rust_type1 = &type_.rust_type;
+            match type_.mod_ {
+                TypeMod::None => {
+                    return rust_type1.clone();
+                },
+                TypeMod::Opt => {
+                    return quote!(Option <#rust_type1 >);
+                },
+                TypeMod::Arr => {
+                    return quote!(Vec <#rust_type1 >);
+                },
+            }
+        }
+
+        fn ts_fields(fields: &[(&str, &Type)]) -> String {
+            let mut spec = vec![];
+            for (ts_name, type_) in fields {
+                match type_.mod_ {
+                    TypeMod::None => {
+                        spec.push(format!("{}: {}", ts_name, type_.ts_type))
+                    },
+                    TypeMod::Opt => {
+                        spec.push(format!("{}?: {}", ts_name, type_.ts_type))
+                    },
+                    TypeMod::Arr => {
+                        spec.push(format!("{}: {}[]", ts_name, type_.ts_type))
+                    },
+                }
+            }
+            return spec.join(", ");
+        }
+
         let method_ts_name = method.name;
         ts.push(
             format!(
@@ -261,76 +304,175 @@ fn main() {
     write_generated("icons.js", &format!("const hoomIcons = {{\n{}\n}};\n", icon_entries));
     write_generated(
         "icons_unicodes.txt",
-        &format!(
-            "{}\n",
-            ICONS.iter().map(|(_, c)| format!("U+{:X}", c)).collect::<Vec<_>>().join("\n")
-        ),
+        &format!("{}\n", ICONS.iter().map(|(_, c)| format!("U+{:X}", c)).collect::<Vec<_>>().join("\n")),
     );
-}
+    let manifest_dir = PathBuf::from(&env::var("CARGO_MANIFEST_DIR").unwrap());
+    let locales_dir = manifest_dir.join("prestatic/_locales");
+    println!("cargo:rerun-if-changed={}", locales_dir.display());
+    let mut locales = BTreeMap::new();
+    for entry in std::fs::read_dir(&locales_dir).unwrap() {
+        #[derive(serde::Deserialize)]
+        struct Message {
+            message: String,
+            #[serde(default)]
+            placeholders: BTreeMap<String, Placeholder>,
+        }
 
-fn rust_type(type_: &Type) -> TokenStream {
-    let rust_type1 = &type_.rust_type;
-    match type_.mod_ {
-        TypeMod::None => {
-            return rust_type1.clone();
-        },
-        TypeMod::Opt => {
-            return quote!(Option <#rust_type1 >);
-        },
-        TypeMod::Arr => {
-            return quote!(Vec <#rust_type1 >);
-        },
+        let entry = entry.unwrap();
+        let locale = entry.file_name().to_string_lossy().to_string();
+        let path = entry.path().join("messages.json");
+        let messages: BTreeMap<String, Message> =
+            serde_json::from_str(
+                &std::fs::read_to_string(
+                    &path,
+                ).unwrap_or_else(|e| panic!("Error reading {}: {}", path.display(), e)),
+            ).unwrap_or_else(|e| panic!("Error parsing {}: {}", path.display(), e));
+        let mut groups = BTreeMap::new();
+        for (key, message) in messages {
+            struct MessageGroup {
+                categories: Vec<String>,
+                placeholders: Vec<String>,
+                plural: bool,
+            }
+
+            if key == "locale" {
+                panic!("{}: [locale] is added by the build from the directory name", locale);
+            }
+            if !key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+                panic!("{}: message key [{}] must be lowercase ascii, digits and _", locale, key);
+            }
+            let mut placeholders = message.placeholders.iter().map(|(name, p)| {
+                let index =
+                    p
+                        .content
+                        .strip_prefix("$")
+                        .and_then(|i| i.parse::<usize>().ok())
+                        .unwrap_or_else(
+                            || panic!("{}: [{}] placeholder [{}] content must be $<n>", locale, key, name),
+                        );
+                if !message.message.to_lowercase().contains(&format!("${}$", name.to_lowercase())) {
+                    panic!("{}: [{}] doesn't use placeholder [{}]", locale, key, name);
+                }
+                return (index, name.to_lowercase());
+            }).collect::<Vec<_>>();
+            placeholders.sort();
+            for (i, (index, name)) in placeholders.iter().enumerate() {
+                if *index != i + 1 {
+                    panic!("{}: [{}] placeholder [{}] should be ${}", locale, key, name, i + 1);
+                }
+            }
+            let placeholders = placeholders.into_iter().map(|(_, name)| name).collect::<Vec<_>>();
+            let (base, category) = match key.split_once("__") {
+                Some((base, category)) => {
+                    if !["zero", "one", "two", "few", "many", "other"].contains(&category) {
+                        panic!("{}: [{}] has unknown plural category [{}]", locale, key, category);
+                    }
+                    if !placeholders.contains(&"count".to_string()) {
+                        panic!("{}: plural message [{}] needs a [count] placeholder", locale, key);
+                    }
+                    (base.to_string(), Some(category.to_string()))
+                },
+                None => (key.clone(), None),
+            };
+            let group = groups.entry(base.clone()).or_insert_with(|| MessageGroup {
+                categories: vec![],
+                placeholders: placeholders.clone(),
+                plural: category.is_some(),
+            });
+            if group.plural != category.is_some() {
+                panic!("{}: [{}] is both a plural and a plain message", locale, base);
+            }
+            if group.placeholders != placeholders {
+                panic!("{}: all plural forms of [{}] need the same placeholders", locale, base);
+            }
+            group.categories.extend(category);
+        }
+        for (base, group) in &groups {
+            if group.plural && !group.categories.contains(&"other".to_string()) {
+                panic!("{}: plural message [{}] needs an [{}__other] form", locale, base, base);
+            }
+        }
+        locales.insert(locale, groups);
     }
-}
-
-fn ts_fields(fields: &[(&str, &Type)]) -> String {
-    let mut spec = vec![];
-    for (ts_name, type_) in fields {
-        match type_.mod_ {
-            TypeMod::None => {
-                spec.push(format!("{}: {}", ts_name, type_.ts_type))
-            },
-            TypeMod::Opt => {
-                spec.push(format!("{}?: {}", ts_name, type_.ts_type))
-            },
-            TypeMod::Arr => {
-                spec.push(format!("{}: {}[]", ts_name, type_.ts_type))
-            },
+    let en = locales.get("en").expect("prestatic/_locales/en/messages.json is missing");
+    for (locale, groups) in &locales {
+        for (base, group) in groups {
+            match en.get(base) {
+                Some(en_group) => {
+                    if en_group.plural != group.plural || en_group.placeholders != group.placeholders {
+                        panic!(
+                            "{}: [{}] has different placeholders or plurality than en ({:?} vs {:?})",
+                            locale,
+                            base,
+                            group.placeholders,
+                            en_group.placeholders
+                        );
+                    }
+                },
+                None => panic!("{}: [{}] isn't in en", locale, base),
+            }
+        }
+        for base in en.keys() {
+            if !groups.contains_key(base) {
+                panic!("{}: missing [{}]", locale, base);
+            }
         }
     }
-    return spec.join(", ");
-}
-
-struct Type {
-    mod_: TypeMod,
-    rust_type: TokenStream,
-    ts_type: String,
-}
-
-impl Eq for Type { }
-
-impl PartialEq<Type> for Type {
-    fn eq(&self, other: &Type) -> bool {
-        return self.mod_ == other.mod_ && self.ts_type == other.ts_type;
-    }
-}
-
-#[derive(PartialEq, Eq)]
-enum TypeMod {
-    Arr,
-    None,
-    Opt,
-}
-
-fn write_generated(name: &str, contents: &str) {
-    let dir = PathBuf::from(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../generated");
-    if !dir.exists() {
-        return;
-    }
-    let path = dir.join(name);
-    if std::fs::read_to_string(&path).ok().as_ref() != Some(&contents.to_string()) {
-        if let Err(e) = write(&path, contents) {
-            println!("cargo:warning=Couldn't update {}: {}", path.display(), e);
+    let mut msg_rust = vec![quote!{
+        pub fn locale() -> String {
+            return crate::i18n::i18n_message("locale", &[]);
+        }
+    }];
+    let mut msg_ts = vec![];
+    for (base, group) in en {
+        if base.starts_with("manifest_") {
+            continue;
+        }
+        if base.starts_with("js_") {
+            if group.plural || !group.placeholders.is_empty() {
+                panic!("en: [{}] is used from JS, which only supports plain messages", base);
+            }
+            msg_ts.push(format!("\"{}\"", base));
+            continue;
+        }
+        let ident = format_ident!("{}", base);
+        let args = group.placeholders.iter().map(|p| {
+            let p = format_ident!("{}", p);
+            if group.plural && p == "count" {
+                return quote!(#p: usize);
+            } else {
+                return quote!(#p:& str);
+            }
+        }).collect::<Vec<_>>();
+        let subs = group.placeholders.iter().map(|p| {
+            let p = format_ident!("{}", p);
+            if group.plural && p == "count" {
+                return quote!(& #p.to_string());
+            } else {
+                return quote!(#p);
+            }
+        }).collect::<Vec<_>>();
+        if group.plural {
+            msg_rust.push(quote!{
+                pub fn #ident(#(#args), *) -> String {
+                    return crate:: i18n:: i18n_plural(#base, count, &[#(#subs), *]);
+                }
+            });
+        } else {
+            msg_rust.push(quote!{
+                pub fn #ident(#(#args), *) -> String {
+                    return crate:: i18n:: i18n_message(#base, &[#(#subs), *]);
+                }
+            });
         }
     }
+    write(PathBuf::from(&env::var("OUT_DIR").unwrap()).join("msg.rs"), genemichaels_lib::format_str(&quote!{
+        #(#msg_rust) *
+    }.to_string(), &FormatConfig::default()).unwrap().rendered).unwrap();
+    write_generated("messages.d.ts", &format!("declare type MessageKey =\n  | {};\n", msg_ts.join("\n  | ")));
+}
+
+#[derive(serde::Deserialize)]
+struct Placeholder {
+    content: String,
 }

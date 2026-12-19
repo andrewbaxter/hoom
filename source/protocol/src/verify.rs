@@ -59,16 +59,12 @@ mod tests {
             with_login_hint("https://idp.example/auth", "a b").unwrap(),
             "https://idp.example/auth?login_hint=a+b"
         );
+        assert_eq!(
+            with_login_hint("https://idp.example/auth?login_hint=bob&state=s", "").unwrap(),
+            "https://idp.example/auth?state=s"
+        );
         let hinted = with_login_hint("https://idp.example/auth?x=1", "alice").unwrap();
         check_authorization_url(&hinted, "https://idp.example/auth").unwrap();
-    }
-
-    #[test]
-    fn page_origin_ok() {
-        assert_eq!(page_origin("https://rp.example/some/page?x=1#y").unwrap(), "https://rp.example");
-        assert!(page_origin("http://rp.example/").is_err());
-        assert!(page_origin("file:///tmp/x.html").is_err());
-        assert!(page_origin("about:blank").is_err());
     }
 
     #[test]
@@ -123,14 +119,19 @@ mod tests {
         assert!(resolve_same_origin("https://rp.example/", "//evil.example/start").is_err());
         assert!(resolve_same_origin("https://rp.example/", "http://rp.example/start").is_err());
     }
+
+    #[test]
+    fn secure_origin_ok() {
+        assert_eq!(secure_origin("https://rp.example/some/page?x=1#y").unwrap(), "https://rp.example");
+        assert!(secure_origin("http://rp.example/").is_err());
+        assert!(secure_origin("file:///tmp/x.html").is_err());
+        assert!(secure_origin("about:blank").is_err());
+    }
 }
 
-use {
-    crate::OPENID_CONFIGURATION_PATH,
-    url::{
-        Host,
-        Url,
-    },
+use url::{
+    Host,
+    Url,
 };
 
 pub fn check_authorization_url(authorization_url: &str, authorization_endpoint: &str) -> Result<(), String> {
@@ -157,10 +158,6 @@ pub fn check_authorization_url(authorization_url: &str, authorization_endpoint: 
     return Ok(());
 }
 
-pub fn discovery_url(provider_origin: &str) -> String {
-    return format!("{}{}", provider_origin, OPENID_CONFIGURATION_PATH);
-}
-
 fn origin_of(url: &Url) -> Result<String, String> {
     if !scheme_allowed(url) {
         return Err(format!("Only https origins (or http on localhost) are allowed, got [{}]", url));
@@ -172,22 +169,22 @@ fn origin_of(url: &Url) -> Result<String, String> {
     return Ok(origin.ascii_serialization());
 }
 
-pub fn page_origin(page_url: &str) -> Result<String, String> {
-    let url = Url::parse(page_url).map_err(|e| format!("Invalid page URL [{}]: {}", page_url, e))?;
-    return origin_of(&url);
-}
-
-pub fn provider_accepted(listed: &[String], open: bool, provider: &str, known: bool) -> bool {
-    if listed.iter().any(|p| p == provider) {
+pub fn provider_accepted(
+    listed_provider_origins: &[String],
+    open: bool,
+    provider_origin: &str,
+    is_known_provider: bool,
+) -> bool {
+    if listed_provider_origins.iter().any(|p| p == provider_origin) {
         return true;
     }
-    return open && !known;
+    return open && !is_known_provider;
 }
 
-pub fn provider_origin(provider: &str) -> Result<String, String> {
-    let url = Url::parse(provider).map_err(|e| format!("Invalid provider origin [{}]: {}", provider, e))?;
+pub fn provider_origin(listed: &str) -> Result<String, String> {
+    let url = Url::parse(listed).map_err(|e| format!("Invalid provider origin [{}]: {}", listed, e))?;
     if url.path() != "/" || url.query().is_some() || url.fragment().is_some() {
-        return Err(format!("Provider id [{}] must be a bare origin, with no path, query or fragment", provider));
+        return Err(format!("Provider origin [{}] must be a bare origin, with no path, query or fragment", listed));
     }
     let origin = origin_of(&url)?;
     return Ok(origin);
@@ -231,7 +228,12 @@ fn scheme_allowed(url: &Url) -> bool {
     }
 }
 
-pub fn with_login_hint(authorization_url: &str, account: &str) -> Result<String, String> {
+pub fn secure_origin(url: &str) -> Result<String, String> {
+    let url = Url::parse(url).map_err(|e| format!("Invalid URL [{}]: {}", url, e))?;
+    return origin_of(&url);
+}
+
+pub fn with_login_hint(authorization_url: &str, account_id: &str) -> Result<String, String> {
     let mut url =
         Url::parse(
             authorization_url,
@@ -248,7 +250,9 @@ pub fn with_login_hint(authorization_url: &str, account: &str) -> Result<String,
         for (k, v) in &pairs {
             q.append_pair(k, v);
         }
-        q.append_pair("login_hint", account);
+        if !account_id.is_empty() {
+            q.append_pair("login_hint", account_id);
+        }
     }
     return Ok(url.to_string());
 }

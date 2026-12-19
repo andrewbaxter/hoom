@@ -209,3 +209,7 @@ pub fn el_async<E: ToString, F: 'static + Future<Output = Result<Vec<El>, E>>>(f
 pub fn el_slot() -> El {
     return rooting::el("div");
 }
+
+pub fn notice(text: &str) -> El {
+    return style_export::leaf_notice(style_export::LeafNoticeArgs { text: text.to_string() }).root;
+}
