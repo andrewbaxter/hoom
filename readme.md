@@ -1,3 +1,5 @@
+<p align="center"><img src="source/logo.svg" alt="Hoom" height="189"></p>
+
 # hoom
 
 Browser-mediated OIDC login. Instead of a row of "Sign in with X" buttons that the site controls, the site declares which identity providers it accepts and the browser extension does the rest, using accounts the user registered *from the provider's own pages*. The extension never navigates anywhere the relying party chose, and the relying party doesn't learn which account was picked until the provider tells it.
