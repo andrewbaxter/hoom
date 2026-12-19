@@ -1,5 +1,5 @@
 use {
-    hoom_wasm::ext,
+    crate::ext,
     js_sys::Reflect,
     serde::{
         Deserialize,
