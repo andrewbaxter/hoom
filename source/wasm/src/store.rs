@@ -40,6 +40,8 @@ pub async fn save(store: &Store) -> Result<(), String> {
 #[derive(Serialize, Deserialize, Default, Clone, Debug)]
 pub struct Store {
     pub provider_accounts: Vec<StoredProviderAccount>,
+    #[serde(default)]
+    pub registration_disabled: bool,
 }
 
 impl Store {

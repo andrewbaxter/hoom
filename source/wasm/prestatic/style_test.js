@@ -107,6 +107,12 @@
             button("Another button with a long label", true),
           ]),
         ]),
+      "#checkbox": () =>
+        view(false, [
+          presentation.leafCheckbox({ text: "Unchecked", checked: false }).root,
+          presentation.leafCheckbox({ text: "Checked", checked: true }).root,
+          presentation.leafCheckbox({ text: longText, checked: false }).root,
+        ]),
       "#account-display": () =>
         view(true, [
           presentation.leafAccountDisplay({ icon: icon, name: "Alice", detail: "https://accounts.example.com" }).root,

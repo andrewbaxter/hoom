@@ -133,6 +133,10 @@ fn main() {
         args: vec![("text", &string_), ("primary", &bool_)],
         returns: vec![("root", &el_)],
     }, Func {
+        name: "leafCheckbox",
+        args: vec![("text", &string_), ("checked", &bool_)],
+        returns: vec![("root", &el_), ("input", &el_)],
+    }, Func {
         name: "leafAccountDisplay",
         args: vec![("icon", &optstring_), ("name", &string_), ("detail", &string_)],
         returns: vec![("root", &el_)],

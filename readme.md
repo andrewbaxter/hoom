@@ -1,26 +1,53 @@
 <p align="center"><img src="source/logo.svg" alt="Hoom" height="189"></p>
 
-hoom is a browser extension that remembers your accounts, and remembers which account you've used to log in where.
+hoom is a browser extension that remembers your accounts, and remembers which account you've used to log in where. It doesn't handle any credentials, it just replaces the html button that initiates logins.
 
 - If you use hoom, a malicious website can't trick you into pressing a "sign in with Google" button that takes you to a phishing page
 - Avoid mistakes like choosing the "Apple" sign in and accidentally creating a new account when you used "Google" previously
 
 It's built around OIDC (the most common login protocol) and supports open login too (e.g. bring your own identity provider).
 
-Er, it will do these things when websites add support. It has some built in shims for major identity providers (Google, Github) so you can use it right away.
+Er, it will do these things when websites add support. But it has some built in shims for major identity providers (Google, Github) so you can use it right away.
+
+Ideally, websites would have _no_ social login buttons to remove any chance of mis-login.
 
 # Usage
 
-1. Log in to your identity provider. The extension icon will light up. Click it to register the login (stores the provider and the account you logged in with).
-2. Go to a website you want to log in to. The extension icon will light up. Click it and select the account you want to use.
+1. Install the extension for your browser
+2. Log in to your identity provider. The extension icon will light up. Click it to register the login (stores the provider and the account you logged in with).
+3. Go to a website you want to log in to. The extension icon will light up. Click it and select the account you want to use.
 
 That's it!
 
-# Adding support to your service
+## Adding login support to your website
 
-## If you have a website that needs login
+Add this tag to your website (the front page, what you see when you're logged out):
+
+```html
+<meta name="hoom-login" content='{"providers":["https://accounts.example.com"],"start":"/auth/hoom/start"}'>
+```
+
+(content attribute spec [here](./source/generated/schema/login_meta.json))
+
+- `providers` (optional, default `[]`): A list of identity providers origins (see the next session) that can be used to log into this website. This is used to filter the choices the user sees in the popup, and provide suggestions for registering new providers.
+- `open` (optional, default `false`): Allow any provider that supports open login (like self hosted identity providers - see [Open federation](#open-federation)).
+- `start` (required): the login initiation endpoint - the auth endpoint on your site that you send users to to initiate the login
 
 ## If you run an identity provider, or maintain identity provider software
+
+Once the user has logged in (e.g. for account management, or after an explicit "register in hoom" flow), include this in the response html:
+
+```html
+<meta name="hoom-provider-account" content='{"account_id":"alice","display_name":"Alice","icon_url":"/icon.svg"}'>
+```
+
+(content attribute spec [here](./source/generated/schema/provider_account_meta.json))
+
+- `account_id` (required): The id for the account, or for the identity if the provider offers several per account. This is local to the provider. The extension passes it to the provider as `login_hint` at sign-in.
+- `display_name` (optional): This is a human readable account name for the login popup.
+- `icon_url` (optional): An icon to show in the login menu for the account. Defaults to the page's `<link rel="icon">`, then `/favicon.ico`.
+- `provider_origin` (optional): The provider's origin, if it differs from the page's. Must be a bare origin (`https://host[:port]`, no path).
+- `oidc_discovery_url` (optional): the provider's OIDC discovery document, if it isn't at `<provider_origin>/.well-known/openid-configuration`.
 
 # Relation to FedCM
 
@@ -34,4 +61,6 @@ This fills an important security hole, but still has some risks:
 
 - A malicious website could pose as a legitimate identity provider and get a user to register it. The only measure against impersonation is the URL - the provider's offered name and icon can be mimicked as well.
 
-  I think this gap is unavoidable without a centralized authority. I'm hoping that for more vulnerable users, a trusted acquaintance can help them register their initial provider, and set the "disable registration" option in settings to prevent malicious sites from prompting them from registering.
+  I'm hoping that for more vulnerable users, a trusted acquaintance can help them register their initial provider, and set the "disable registration" option in settings to prevent malicious sites from prompting them from registering.
+
+  But to some extent I think this gap is unavoidable without a centralized authority, and I'm hoping this is a smaller gap then before.

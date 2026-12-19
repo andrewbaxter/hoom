@@ -1,9 +1,11 @@
 pub mod js;
 pub mod popup;
-pub mod store;
 
 use {
-    hoom_wasm::msg,
+    hoom_wasm::{
+        msg,
+        store,
+    },
     js::{
         button_async,
         el_async,
@@ -12,6 +14,7 @@ use {
         style_export,
     },
     rooting::set_root,
+    wasm_bindgen::JsCast,
 };
 
 fn main() {
@@ -73,6 +76,42 @@ fn main() {
                         ],
                     }).root);
                 }
+                let checkbox = style_export::leaf_checkbox(style_export::LeafCheckboxArgs {
+                    text: msg::options_registration_disabled(),
+                    checked: store.registration_disabled,
+                });
+                let err_slot = el_slot();
+                checkbox.input.ref_on("change", {
+                    let input = checkbox.input.weak();
+                    let err_slot = err_slot.weak();
+                    move |_| {
+                        let Some(input) = input.upgrade() else {
+                            return;
+                        };
+                        let err_slot = err_slot.clone();
+                        wasm_bindgen_futures::spawn_local(async move {
+                            let res = async {
+                                let mut store = store::load().await?;
+                                store.registration_disabled =
+                                    input.raw().dyn_into::<web_sys::HtmlInputElement>().unwrap().checked();
+                                store::save(&store).await?;
+                                return Ok(()) as Result<(), String>;
+                            }.await;
+                            if let Some(err_slot) = err_slot.upgrade() {
+                                err_slot.ref_clear();
+                                if let Err(e) = res {
+                                    err_slot.ref_push(
+                                        style_export::leaf_err_block(style_export::LeafErrBlockArgs { data: e }).root,
+                                    );
+                                }
+                            }
+                        });
+                    }
+                });
+                out.push(style_export::cont_section(style_export::ContSectionArgs {
+                    title: msg::options_settings_title(),
+                    children: vec![checkbox.root, err_slot],
+                }).root);
                 return Ok(out) as Result<_, String>;
             })] }).root;
             set_root(vec![style_export::cont_root(style_export::ContRootArgs {

@@ -1,17 +1,10 @@
 use {
-    crate::{
-        js::{
-            button_async,
-            el_async,
-            el_slot,
-            notice,
-            style_export,
-        },
-        store::{
-            Store,
-            StoredProviderAccount,
-            self,
-        },
+    crate::js::{
+        button_async,
+        el_async,
+        el_slot,
+        notice,
+        style_export,
     },
     hoom_protocol::{
         LoginMeta,
@@ -36,6 +29,11 @@ use {
     hoom_wasm::{
         ext,
         msg,
+        store::{
+            Store,
+            StoredProviderAccount,
+            self,
+        },
     },
     rooting::{
         El,
@@ -218,9 +216,15 @@ pub fn show() {
         if verify::secure_origin(&scan.url).ok().as_ref() != Some(&page_origin) {
             return Err(msg::popup_page_changed());
         }
-        let section = match scan.page {
+        let store = store::load().await?;
+        let scanned_page = match scan.page {
+            ScannedPage::ProviderAccount(_) | ScannedPage::KnownProviderAccount(_) if store.registration_disabled => {
+                ScannedPage::Unmarked
+            },
+            p => p,
+        };
+        let section = match scanned_page {
             ScannedPage::ProviderAccount(ProviderAccountPage { provider_account_meta, base_url, icon_link_href }) => {
-                let store = store::load().await?;
                 let meta: ProviderAccountMeta =
                     serde_json::from_str(
                         &provider_account_meta,
@@ -256,7 +260,6 @@ pub fn show() {
                     known_providers::for_page_origin(
                         &page_origin,
                     ).ok_or_else(|| format!("Page [{}] claims to be a known provider but isn't", page_origin))?;
-                let store = store::load().await?;
                 let account_id = account_id_meta.unwrap_or_default();
                 section_register(StoredProviderAccount {
                     provider_origin: known_provider.origin.clone(),
@@ -281,7 +284,6 @@ pub fn show() {
                     serde_json::from_str(
                         &login_meta,
                     ).map_err(|e| msg::popup_page_meta_invalid(META_NAME_LOGIN, &e.to_string()))?;
-                let store = store::load().await?;
                 let page_url = scan.url;
                 let rp_origin = page_origin;
                 let mut accepted_provider_origins = vec![];
@@ -307,7 +309,8 @@ pub fn show() {
                         .collect();
                 let mut provider_origins_without_accounts = vec![];
                 for provider_origin in &accepted_provider_origins {
-                    if !store.provider_accounts.iter().any(|a| &a.provider_origin == provider_origin) {
+                    if !store.registration_disabled &&
+                        !store.provider_accounts.iter().any(|a| &a.provider_origin == provider_origin) {
                         provider_origins_without_accounts.push(provider_origin.clone());
                     }
                 }
@@ -373,6 +376,8 @@ pub fn show() {
                 if account_buttons.is_empty() {
                     children.push(notice(&if !suggestions.is_empty() {
                         msg::sign_in_no_accounts_suggestions()
+                    } else if store.registration_disabled && (login.open || !accepted_provider_origins.is_empty()) {
+                        msg::sign_in_no_accounts_registration_disabled()
                     } else if login.open {
                         msg::sign_in_no_accounts_open()
                     } else {

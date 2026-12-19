@@ -10,6 +10,7 @@ declare type Presentation = {
     leafErrBlock: (args: { data: string }) => { root: HTMLElement };
     leafNotice: (args: { text: string }) => { root: HTMLElement };
     leafButton: (args: { text: string, primary: boolean }) => { root: HTMLElement };
+    leafCheckbox: (args: { text: string, checked: boolean }) => { root: HTMLElement, input: HTMLElement };
     leafAccountDisplay: (args: { icon?: string, name: string, detail: string }) => { root: HTMLElement };
     leafAccountButton: (args: { icon?: string, name: string, detail: string, faded: boolean }) => { root: HTMLElement };
     leafSuggestionButton: (args: { name: string, detail: string }) => { root: HTMLElement };

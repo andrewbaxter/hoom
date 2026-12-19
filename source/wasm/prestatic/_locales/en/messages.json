@@ -69,6 +69,9 @@
   "sign_in_no_accounts_open": {
     "message": "This site accepts Hoom login with any identity provider that supports open login, but you have no recorded accounts. Sign in to a provider supporting open login, then open Hoom to record your account."
   },
+  "sign_in_no_accounts_registration_disabled": {
+    "message": "None of your recorded accounts are supported here."
+  },
   "sign_in_no_providers": {
     "message": "This site is misconfigured - it accepts Hoom login, but lists no usable providers."
   },
@@ -96,6 +99,12 @@
   },
   "options_accounts_empty": {
     "message": "You have no recorded accounts. Sign in at your identity provider, then open Hoom to record your account."
+  },
+  "options_settings_title": {
+    "message": "Settings"
+  },
+  "options_registration_disabled": {
+    "message": "Don't record new accounts: ignore identity provider pages and don't suggest providers when signing in"
   },
   "options_account_used__one": {
     "message": "$ORIGIN$ · used on $COUNT$ site",

@@ -427,6 +427,45 @@
     ),
   });
 
+  presentation.leafCheckbox = (args) => {
+    const input = e(
+      "input",
+      { type: "checkbox", checked: args.checked },
+      {
+        styles_: [
+          s("checkbox_input", {
+            "": (s) => {
+              s.flexShrink = "0";
+              s.width = "1.1em";
+              s.height = "1.1em";
+              s.accentColor = varCAccent;
+            },
+          }),
+        ],
+      },
+    );
+    return {
+      root: e(
+        "label",
+        {},
+        {
+          styles_: [
+            hboxStyle,
+            gapStyle,
+            s("checkbox", {
+              "": (s) => {
+                s.cursor = "pointer";
+                s.lineHeight = "1.4";
+              },
+            }),
+          ],
+          children_: [input, e("span", { textContent: args.text }, {})],
+        },
+      ),
+      input: input,
+    };
+  };
+
   const menuButtonStyle = s("menu_button", {
     "": (s) => {
       s.width = "0.8cm";
