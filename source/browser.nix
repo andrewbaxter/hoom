@@ -82,7 +82,8 @@ pkgs.runCommand "hoom-browser" { } ''
   done
   hoj_cp src/wasm/prestatic/fonts/LICENSE.icons.txt static/fonts/
   ${pkgs.python3Packages.fonttools}/bin/pyftsubset src/wasm/prestatic/fonts/icons.ttf --unicodes-file=src/generated/icons_unicodes.txt --output-file=static/fonts/icons.ttf --name-IDs='*'
-  hoj_cp src/generated/icons.js src/generated/icons static/
+  hoj_cp src/generated/icons.js static/
+  PATH=${pkgs.resvg}/bin:$PATH ${pkgs.python3}/bin/python3 ${./gen_icons.py} ${./logo.svg} static/icons
   hoj_cp wasm_out/main.js wasm_out/main_bg.wasm wasm_out/background_wasm.js wasm_out/background_wasm_bg.wasm wasm_out/content_wasm.js wasm_out/content_wasm_bytes.js static/
 
   ${if version != null then ''

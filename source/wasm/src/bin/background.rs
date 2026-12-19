@@ -37,11 +37,11 @@ pub fn on_message(req: JsValue, sender: JsValue, send_response: js_sys::Function
                     .and_then(|t| Reflect::get(&t, &JsValue::from_str("id")).ok())
                     .and_then(|i| i.as_f64());
             if let Some(tab_id) = tab_id {
-                let (text, color) = match page_description.page_kind {
-                    PageKind::ProviderAccount => (msg::badge_register(), "#2a7a2a"),
-                    PageKind::Login => (msg::badge_sign_in(), "#2a4a9a"),
-                    PageKind::KnownProviderAccount => (msg::badge_register(), "#6e7078"),
-                    PageKind::Unmarked => (String::new(), "#000000"),
+                let (text, color, icon) = match page_description.page_kind {
+                    PageKind::ProviderAccount => (msg::badge_register(), "#2a7a2a", "active"),
+                    PageKind::Login => (msg::badge_sign_in(), "#2a4a9a", "active"),
+                    PageKind::KnownProviderAccount => (msg::badge_register(), "#6e7078", "active"),
+                    PageKind::Unmarked => (String::new(), "#000000", "inactive"),
                 };
                 wasm_bindgen_futures::spawn_local(async move {
                     let res = async {
@@ -53,10 +53,19 @@ pub fn on_message(req: JsValue, sender: JsValue, send_response: js_sys::Function
                             "tabId": tab_id,
                             "color": color
                         }))?]).await?;
+                        ext::browser_call(&["action", "setIcon"], &[ext::to_js(&serde_json::json!({
+                            "tabId": tab_id,
+                            "path": {
+                                "16": format !("icons/{}16.png", icon),
+                                "32": format !("icons/{}32.png", icon),
+                                "48": format !("icons/{}48.png", icon),
+                                "128": format !("icons/{}128.png", icon),
+                            }
+                        }))?]).await?;
                         return Ok::<(), String>(());
                     }.await;
                     if let Err(e) = res {
-                        web_sys::console::warn_1(&format!("Error setting badge: {}", e).into());
+                        web_sys::console::warn_1(&format!("Error setting badge and icon: {}", e).into());
                     }
                 });
             }
