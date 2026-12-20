@@ -32,8 +32,8 @@ Add this tag to your website (the front page, what you see when you're logged ou
 
 (content attribute spec [here](./source/generated/schema/login_meta.json))
 
-- `providers` (optional, default `[]`): A list of identity providers origins (see the next session) that can be used to log into this website. This is used to filter the choices the user sees in the popup, and provide suggestions for registering new providers.
-- `open` (optional, default `false`): Allow any provider that supports open login (like self hosted identity providers - see [Open federation](#open-federation)).
+- `providers` (optional, default `[]`): A list of identity provider origins (see the next section) that can be used to log into this website. This is used to filter the choices the user sees in the popup, and provide suggestions for registering new providers.
+- `open` (optional, default `false`): Allow any provider that supports open login (like self hosted identity providers - see [OpenID Connect Dynamic Client Registration](https://openid.net/specs/openid-connect-registration-1_0.html)).
 - `start` (required): the login initiation endpoint - the auth endpoint on your site that you send users to to initiate the login
 
 ## If you run an identity provider, or maintain identity provider software
@@ -64,6 +64,6 @@ This fills an important security hole, but still has some risks:
 
 - A malicious website could pose as a legitimate identity provider and get a user to register it. The only measure against impersonation is the URL - the provider's offered name and icon can be mimicked as well.
 
-  I'm hoping that for more vulnerable users, a trusted acquaintance can help them register their initial provider, and set the "disable registration" option in settings to prevent malicious sites from prompting them from registering.
+  I'm hoping that for more vulnerable users, a trusted acquaintance can help them register their initial provider, and set the "disable registration" option in settings to prevent malicious sites from prompting them to register.
 
-  But to some extent I think this gap is unavoidable without a centralized authority, and I'm hoping this is a smaller gap then before.
+  But to some extent I think this gap is unavoidable without a centralized authority, and I'm hoping this is a smaller gap than before.
