@@ -23,26 +23,6 @@
     ]
   },
   {
-    "id": "microsoft",
-    "issuer": "https://login.microsoftonline.com/common/v2.0",
-    "display_name": "Microsoft",
-    "protocol": {
-      "oidc": {
-        "oidc_discovery_urls": [
-          "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
-          "https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration",
-          "https://login.microsoftonline.com/organizations/v2.0/.well-known/openid-configuration"
-        ]
-      }
-    },
-    "account_id_meta_name": null,
-    "page_origins": [
-      "https://account.microsoft.com",
-      "https://myaccount.microsoft.com",
-      "https://outlook.live.com"
-    ]
-  },
-  {
     "id": "github",
     "issuer": "https://github.com",
     "display_name": "GitHub",
