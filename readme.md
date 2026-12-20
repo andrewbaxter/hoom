@@ -7,9 +7,12 @@ hoom is a browser extension that remembers your accounts, and remembers which ac
 
 It's built around OIDC (the most common login protocol) and supports open login too (e.g. bring your own identity provider).
 
-Er, it will do these things when websites add support. But it has some built in shims for major identity providers (Google, Github) so you can use it right away.
+Limitations:
 
-Ideally, websites would have _no_ social login buttons to remove any chance of mis-login.
+- Requires website support - see below. Note that this has built in shims for some identity providers like Google and Github, so you can use it today even without official support.
+- Safari doesn't allow extensions. So this only works on desktop and Android.
+
+In the long term, ideally, websites would have _no_ social login buttons to remove any chance of mis-login.
 
 # Usage
 
