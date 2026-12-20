@@ -23,25 +23,28 @@ jobs:
       contents: write
       attestations: write
       id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - name: Tag matches the crate version
+      - name: Version from tag
         id: version
         run: |
-          version=$(grep '^version =' source/wasm/Cargo.toml | sed -e 's/.*"\(.*\)".*/\1/')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME doesn't match source/wasm/Cargo.toml version $version" >&2
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag $GITHUB_REF_NAME isn't v<major>.<minor>.<patch>" >&2
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/f3a73bcf5d1c5b75a66cf35a48957e30d41d647a.tar.gz
-      - run: cd source && ./build_ext_release.sh
+      - run: cd source && ./build_ext_release.sh --argstr version "${{ steps.version.outputs.version }}"
       - run: |
           mkdir -p assets
           cp source/built_ext/hoom_chrome.zip "assets/hoom-chrome-${{ steps.version.outputs.version }}.zip"
           cp source/built_ext/hoom_firefox.zip "assets/hoom-firefox-${{ steps.version.outputs.version }}.zip"
+          git archive --format=zip --prefix="hoom-${{ steps.version.outputs.version }}/" -o "assets/hoom-source-${{ steps.version.outputs.version }}.zip" HEAD
           (cd assets && sha256sum -- * > SHA256SUMS)
       - uses: actions/attest-build-provenance@v4
         with:
@@ -50,5 +53,73 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --title "Hoom $GITHUB_REF_NAME" --verify-tag \
-            --notes "Unpacked-extension zips for Chrome and Firefox. Store listings are submitted separately." \
+            --notes "Extension zips for Chrome and Firefox, plus the source archive submitted to AMO." \
             assets/*
+
+  publish-chrome:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.release.outputs.version }}
+      PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+      EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+      CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+    steps:
+      - run: gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern "hoom-chrome-$VERSION.zip"
+      - name: Upload and publish to the Chrome Web Store
+        run: |
+          token=$(curl --silent --show-error --fail-with-body https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" \
+            --data-urlencode "grant_type=refresh_token" | jq -r .access_token)
+          echo "::add-mask::$token"
+          item="publishers/$PUBLISHER_ID/items/$EXTENSION_ID"
+          upload=$(curl --silent --show-error --fail-with-body -X POST \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/zip" \
+            --data-binary "@hoom-chrome-$VERSION.zip" \
+            "https://chromewebstore.googleapis.com/upload/v2/$item:upload")
+          echo "$upload"
+          state=$(jq -r .uploadState <<< "$upload")
+          for _ in $(seq 60); do
+            [ "$state" = IN_PROGRESS ] || break
+            sleep 10
+            state=$(curl --silent --show-error --fail-with-body \
+              -H "Authorization: Bearer $token" \
+              "https://chromewebstore.googleapis.com/v2/$item:fetchStatus" | jq -r .lastAsyncUploadState)
+          done
+          if [ "$state" != SUCCEEDED ]; then
+            echo "Upload ended in state $state" >&2
+            exit 1
+          fi
+          curl --silent --show-error --fail-with-body -X POST \
+            -H "Authorization: Bearer $token" \
+            "https://chromewebstore.googleapis.com/v2/$item:publish"
+
+  publish-firefox:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --pattern "hoom-firefox-$VERSION.zip" --pattern "hoom-source-$VERSION.zip"
+          mkdir firefox
+          unzip -q "hoom-firefox-$VERSION.zip" -d firefox
+      - uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/f3a73bcf5d1c5b75a66cf35a48957e30d41d647a.tar.gz
+      - name: Submit to addons.mozilla.org
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          nix-shell -p web-ext --run "web-ext sign --channel listed --approval-timeout 0 \
+            --source-dir firefox --artifacts-dir web-ext-artifacts \
+            --upload-source-code hoom-source-$VERSION.zip"
