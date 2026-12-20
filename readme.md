@@ -1,4 +1,4 @@
-<p align="center"><img src="source/logo.svg" alt="Hoom" height="189"></p>
+<p align="center"><img src="source/logo.svg" alt="hoom" height="189"></p>
 
 hoom is a browser extension that remembers your accounts, and remembers which account you've used to log in where. It doesn't handle any credentials, it just replaces the html button that initiates logins.
 

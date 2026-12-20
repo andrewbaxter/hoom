@@ -3,7 +3,7 @@
     "message": "Remembers how you logged into each site."
   },
   "options_title": {
-    "message": "Hoom: Options",
+    "message": "hoom: Options",
     "description": "Browser tab title of the options page."
   },
   "js_loading": {
@@ -21,16 +21,16 @@
   },
   "badge_sign_in": {
     "message": "IN",
-    "description": "Toolbar badge (at most 4 characters) on pages that accept Hoom login."
+    "description": "Toolbar badge (at most 4 characters) on pages that accept hoom login."
   },
   "popup_tab_blocked": {
-    "message": "The browser blocked Hoom on this page."
+    "message": "The browser blocked hoom on this page."
   },
   "popup_not_secure": {
-    "message": "Hoom only works on https pages (and http pages on localhost)."
+    "message": "hoom only works on https pages (and http pages on localhost)."
   },
   "popup_no_access": {
-    "message": "Hoom can't access this page. Try reloading it; if that doesn't help, the browser blocks extensions here."
+    "message": "hoom can't access this page. Try reloading it; if that doesn't help, the browser blocks extensions here."
   },
   "popup_page_changed": {
     "message": "The page changed while the popup was opening; close it and try again."
@@ -43,7 +43,7 @@
     }
   },
   "popup_nothing": {
-    "message": "This page doesn't offer Hoom account recording or login."
+    "message": "This page doesn't offer hoom account recording or login."
   },
   "register_title": {
     "message": "Record account"
@@ -64,16 +64,16 @@
     "message": "Sign in"
   },
   "sign_in_no_accounts_suggestions": {
-    "message": "None of your recorded accounts are supported here. The below identity providers are supported - click on one to open it in a new tab, sign in, then open Hoom to record your account."
+    "message": "None of your recorded accounts are supported here. The below identity providers are supported - click on one to open it in a new tab, sign in, then open hoom to record your account."
   },
   "sign_in_no_accounts_open": {
-    "message": "This site accepts Hoom login with any identity provider that supports open login, but you have no recorded accounts. Sign in to a provider supporting open login, then open Hoom to record your account."
+    "message": "This site accepts hoom login with any identity provider that supports open login, but you have no recorded accounts. Sign in to a provider supporting open login, then open hoom to record your account."
   },
   "sign_in_no_accounts_registration_disabled": {
     "message": "None of your recorded accounts are supported here."
   },
   "sign_in_no_providers": {
-    "message": "This site is misconfigured - it accepts Hoom login, but lists no usable providers."
+    "message": "This site is misconfigured - it accepts hoom login, but lists no usable providers."
   },
   "sign_in_suggestion": {
     "message": "Register an account"
@@ -98,7 +98,7 @@
     "message": "Accounts"
   },
   "options_accounts_empty": {
-    "message": "You have no recorded accounts. Sign in at your identity provider, then open Hoom to record your account."
+    "message": "You have no recorded accounts. Sign in at your identity provider, then open hoom to record your account."
   },
   "options_settings_title": {
     "message": "Settings"

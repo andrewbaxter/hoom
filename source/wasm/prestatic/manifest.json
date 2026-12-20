@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Hoom",
+  "name": "hoom",
   "version": "_PLACEHOLDER_VERSION",
   "description": "__MSG_manifest_description__",
   "default_locale": "en",
   "homepage_url": "https://github.com/andrewbaxter/hoom",
   "action": {
-    "default_title": "Hoom",
+    "default_title": "hoom",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/inactive16.png",
