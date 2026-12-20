@@ -35,6 +35,16 @@ Add this tag to your website (the front page, what you see when you're logged ou
 - `open` (optional, default `false`): Allow any provider that supports open login (like self hosted identity providers - see [OpenID Connect Dynamic Client Registration](https://openid.net/specs/openid-connect-registration-1_0.html)).
 - `initiate_login_uri` (required): your [third party login initiation](https://openid.net/specs/openid-connect-core-1_0.html#ThirdPartyInitiatedLogin) endpoint, on the same origin as the page. When the user picks an account, hoom navigates the tab to it with `iss` (the provider's issuer) and `login_hint` (the account) query parameters.
 
+### Built in providers
+
+hoom has built in shims for these providers. To offer them, put these values in `providers`; hoom sends the same value as `iss`.
+
+| Provider | Issuer                         |
+| -------- | ------------------------------ |
+| Google   | `https://accounts.google.com`  |
+| Apple    | `https://appleid.apple.com`    |
+| GitHub   | `https://github.com` (OAuth 2) |
+
 ## If you run an identity provider, or maintain identity provider software
 
 Once the user has logged in (e.g. for account management, or after an explicit "register in hoom" flow), include this in the response html:
