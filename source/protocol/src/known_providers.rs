@@ -9,15 +9,20 @@ mod tests {
         for p in all() {
             assert!(p.id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_'), "{}", p.id);
             assert!(ids.insert(p.id.clone()), "duplicate id {}", p.id);
-            assert_eq!(crate::verify::provider_origin(&p.origin).unwrap(), p.origin);
-            for d in &p.oidc_discovery_urls {
-                crate::verify::provider_url(&p.origin, d).unwrap();
+            assert_eq!(crate::verify::issuer(&p.issuer).unwrap(), p.issuer);
+            let issuer_origin = crate::verify::secure_origin(&p.issuer).unwrap();
+            match &p.protocol {
+                KnownProviderProtocol::Oidc(KnownProviderOidc { oidc_discovery_urls }) => {
+                    for d in oidc_discovery_urls {
+                        assert_eq!(crate::verify::secure_origin(d).unwrap(), issuer_origin, "{}", d);
+                    }
+                },
+                KnownProviderProtocol::Oauth2(KnownProviderOauth2 { authorization_endpoint }) => {
+                    assert_eq!(crate::verify::secure_origin(authorization_endpoint).unwrap(), issuer_origin);
+                },
             }
             for o in &p.page_origins {
                 assert_eq!(crate::verify::secure_origin(o).unwrap(), *o);
-            }
-            if let Some(e) = &p.authorization_endpoint {
-                crate::verify::provider_url(&p.origin, e).unwrap();
             }
         }
     }
@@ -41,20 +46,40 @@ pub fn all() -> &'static [KnownProvider] {
 }
 
 pub fn for_page_origin(page_origin: &str) -> Option<&'static KnownProvider> {
-    return all().iter().find(|p| p.origin == page_origin || p.page_origins.iter().any(|o| o == page_origin));
+    return all()
+        .iter()
+        .find(
+            |p| crate::verify::secure_origin(&p.issuer).ok().as_deref() == Some(page_origin) ||
+                p.page_origins.iter().any(|o| o == page_origin),
+        );
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct KnownProvider {
     #[serde(default)]
     pub account_id_meta_name: Option<String>,
-    #[serde(default)]
-    pub authorization_endpoint: Option<String>,
     pub display_name: String,
     pub id: String,
-    #[serde(default)]
-    pub oidc_discovery_urls: Vec<String>,
-    pub origin: String,
+    pub issuer: String,
     #[serde(default)]
     pub page_origins: Vec<String>,
+    pub protocol: KnownProviderProtocol,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct KnownProviderOauth2 {
+    pub authorization_endpoint: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct KnownProviderOidc {
+    #[serde(default)]
+    pub oidc_discovery_urls: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum KnownProviderProtocol {
+    Oauth2(KnownProviderOauth2),
+    Oidc(KnownProviderOidc),
 }

@@ -39,7 +39,7 @@
     "message": "This page is configured incorrectly: <meta name=\"$META_NAME$\"> is invalid: $ERROR$",
     "placeholders": {
       "meta_name": { "content": "$1", "example": "hoom-login" },
-      "error": { "content": "$2", "example": "missing field `start`" }
+      "error": { "content": "$2", "example": "missing field `initiate_login_uri`" }
     }
   },
   "popup_nothing": {
@@ -67,7 +67,7 @@
     "message": "None of your recorded accounts are supported here. The below identity providers are supported - click on one to open it in a new tab, sign in, then open hoom to record your account."
   },
   "sign_in_no_accounts_open": {
-    "message": "This site accepts hoom login with any identity provider that supports open login, but you have no recorded accounts. Sign in to a provider supporting open login, then open hoom to record your account."
+    "message": "This site accepts hoom login with any identity provider that supports open login (dynamic client registration or client ID metadata documents), but none of your recorded accounts are at such a provider. Sign in to a provider supporting open login, then open hoom to record your account."
   },
   "sign_in_no_accounts_registration_disabled": {
     "message": "None of your recorded accounts are supported here."
@@ -83,15 +83,19 @@
     "placeholders": {
       "error": {
         "content": "$1",
-        "example": "Only https origins (or http on localhost) are allowed, got [http://example.com]"
+        "example": "Issuer [http://example.com] must be https (or http on localhost)"
       }
     }
   },
-  "sign_in_start_rejected": {
-    "message": "$SITE$ couldn't start the sign-in: $ERROR$",
+  "blocked_title": {
+    "message": "hoom stopped this login"
+  },
+  "blocked_notice": {
+    "message": "You were signing in to $SITE$ with $PROVIDER$, but you were sent to $URL$ instead of $PROVIDER$. hoom stopped the navigation because this is how phishing works - don't enter credentials if the site sends you there another way. If you opened this address yourself, open it again.",
     "placeholders": {
       "site": { "content": "$1", "example": "https://forge.example.com" },
-      "error": { "content": "$2", "example": "unknown provider" }
+      "url": { "content": "$2", "example": "https://accounts.google.com.evil.example/signin" },
+      "provider": { "content": "$3", "example": "https://accounts.google.com" }
     }
   },
   "options_accounts_title": {

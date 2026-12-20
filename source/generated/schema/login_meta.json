@@ -3,6 +3,9 @@
   "title": "LoginMeta",
   "type": "object",
   "properties": {
+    "initiate_login_uri": {
+      "type": "string"
+    },
     "open": {
       "type": "boolean"
     },
@@ -12,12 +15,9 @@
       "items": {
         "type": "string"
       }
-    },
-    "start": {
-      "type": "string"
     }
   },
   "required": [
-    "start"
+    "initiate_login_uri"
   ]
 }

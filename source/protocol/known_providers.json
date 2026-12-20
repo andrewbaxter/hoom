@@ -1,10 +1,9 @@
 [
   {
     "id": "google",
-    "origin": "https://accounts.google.com",
+    "issuer": "https://accounts.google.com",
     "display_name": "Google",
-    "oidc_discovery_urls": [],
-    "authorization_endpoint": null,
+    "protocol": { "oidc": {} },
     "account_id_meta_name": null,
     "page_origins": [
       "https://myaccount.google.com",
@@ -14,10 +13,9 @@
   },
   {
     "id": "apple",
-    "origin": "https://appleid.apple.com",
+    "issuer": "https://appleid.apple.com",
     "display_name": "Apple",
-    "oidc_discovery_urls": [],
-    "authorization_endpoint": null,
+    "protocol": { "oidc": {} },
     "account_id_meta_name": null,
     "page_origins": [
       "https://account.apple.com",
@@ -26,14 +24,17 @@
   },
   {
     "id": "microsoft",
-    "origin": "https://login.microsoftonline.com",
+    "issuer": "https://login.microsoftonline.com/common/v2.0",
     "display_name": "Microsoft",
-    "oidc_discovery_urls": [
-      "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
-      "https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration",
-      "https://login.microsoftonline.com/organizations/v2.0/.well-known/openid-configuration"
-    ],
-    "authorization_endpoint": null,
+    "protocol": {
+      "oidc": {
+        "oidc_discovery_urls": [
+          "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+          "https://login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration",
+          "https://login.microsoftonline.com/organizations/v2.0/.well-known/openid-configuration"
+        ]
+      }
+    },
     "account_id_meta_name": null,
     "page_origins": [
       "https://account.microsoft.com",
@@ -43,10 +44,9 @@
   },
   {
     "id": "github",
-    "origin": "https://github.com",
+    "issuer": "https://github.com",
     "display_name": "GitHub",
-    "oidc_discovery_urls": [],
-    "authorization_endpoint": "https://github.com/login/oauth/authorize",
+    "protocol": { "oauth2": { "authorization_endpoint": "https://github.com/login/oauth/authorize" } },
     "account_id_meta_name": "user-login",
     "page_origins": []
   }

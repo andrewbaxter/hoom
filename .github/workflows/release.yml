@@ -41,6 +41,14 @@ jobs:
           nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/f3a73bcf5d1c5b75a66cf35a48957e30d41d647a.tar.gz
       - run: cd source && ./build_ext_release.sh --argstr version "${{ steps.version.outputs.version }}"
       - run: |
+          mkdir safari-build
+          cp -rL --no-preserve=mode source/built_ext/safari source/built_ext/safari_app_icon safari-build/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: safari-release
+          path: safari-build
+          if-no-files-found: error
+      - run: |
           mkdir -p assets
           cp source/built_ext/hoom_chrome.zip "assets/hoom-chrome-${{ steps.version.outputs.version }}.zip"
           cp source/built_ext/hoom_firefox.zip "assets/hoom-firefox-${{ steps.version.outputs.version }}.zip"
@@ -123,3 +131,97 @@ jobs:
           nix-shell -p web-ext --run "web-ext sign --channel listed --approval-timeout 0 \
             --source-dir firefox --artifacts-dir web-ext-artifacts \
             --upload-source-code hoom-source-$VERSION.zip"
+
+  publish-safari:
+    needs: release
+    runs-on: macos-26
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+      TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      BUNDLE_ID: ${{ vars.APPLE_BUNDLE_ID }}
+      API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+    steps:
+      - name: Check App Store Connect credentials
+        env:
+          API_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$TEAM_ID" ] || missing="$missing vars.APPLE_TEAM_ID"
+          [ -n "$BUNDLE_ID" ] || missing="$missing vars.APPLE_BUNDLE_ID"
+          [ -n "$API_KEY_ID" ] || missing="$missing secrets.APPLE_API_KEY_ID"
+          [ -n "$API_ISSUER_ID" ] || missing="$missing secrets.APPLE_API_ISSUER_ID"
+          [ -n "$API_KEY" ] || missing="$missing secrets.APPLE_API_KEY_P8"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing App Store Connect configuration:$missing"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: safari-release
+          path: safari-build
+      - name: Generate the Xcode project
+        run: |
+          project=$(source/gen_safari_xcode.sh safari-build/safari safari-build/safari_app_icon "$RUNNER_TEMP/xcode" "$BUNDLE_ID")
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - name: Write the App Store Connect API key
+        env:
+          API_KEY: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          key_path="$RUNNER_TEMP/AuthKey_$API_KEY_ID.p8"
+          printf '%s\n' "$API_KEY" > "$key_path"
+          chmod 600 "$key_path"
+          echo "API_KEY_PATH=$key_path" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>destination</key>
+            <string>upload</string>
+            <key>signingStyle</key>
+            <string>automatic</string>
+            <key>teamID</key>
+            <string>$TEAM_ID</string>
+            <key>manageAppVersionAndBuildNumber</key>
+            <false/>
+          </dict>
+          </plist>
+          EOF
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+      - name: Archive and upload to App Store Connect
+        run: |
+          for platform in macOS iOS; do
+            archive="$RUNNER_TEMP/hoom-$platform.xcarchive"
+            xcodebuild archive \
+              -project "$PROJECT" \
+              -scheme "hoom ($platform)" \
+              -configuration Release \
+              -destination "generic/platform=$platform" \
+              -archivePath "$archive" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$API_KEY_PATH" \
+              -authenticationKeyID "$API_KEY_ID" \
+              -authenticationKeyIssuerID "$API_ISSUER_ID" \
+              DEVELOPMENT_TEAM="$TEAM_ID" \
+              CODE_SIGN_STYLE=Automatic \
+              MARKETING_VERSION="$VERSION" \
+              CURRENT_PROJECT_VERSION="$BUILD" \
+              IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+              INFOPLIST_KEY_LSApplicationCategoryType=public.app-category.productivity \
+              INFOPLIST_KEY_ITSAppUsesNonExemptEncryption=NO
+            xcodebuild -exportArchive \
+              -archivePath "$archive" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+              -exportPath "$RUNNER_TEMP/export-$platform" \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$API_KEY_PATH" \
+              -authenticationKeyID "$API_KEY_ID" \
+              -authenticationKeyIssuerID "$API_ISSUER_ID"
+          done
+      - if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

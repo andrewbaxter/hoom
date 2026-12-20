@@ -63,3 +63,34 @@ jobs:
         with:
           nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/f3a73bcf5d1c5b75a66cf35a48957e30d41d647a.tar.gz
       - run: cd source && ./build_ext_release.sh
+      - run: |
+          mkdir safari-build
+          cp -rL --no-preserve=mode source/built_ext/safari source/built_ext/safari_app_icon safari-build/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: safari-ci
+          path: safari-build
+          if-no-files-found: error
+
+  safari:
+    needs: extension
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: safari-ci
+          path: safari-build
+      - name: Build the Safari apps unsigned
+        env:
+          BUNDLE_ID: ${{ vars.APPLE_BUNDLE_ID || 'me.isandrew.hoom' }}
+        run: |
+          project=$(source/gen_safari_xcode.sh safari-build/safari safari-build/safari_app_icon "$RUNNER_TEMP/xcode" "$BUNDLE_ID")
+          for platform in macOS iOS; do
+            xcodebuild build \
+              -project "$project" \
+              -scheme "hoom ($platform)" \
+              -configuration Release \
+              -destination "generic/platform=$platform" \
+              CODE_SIGNING_ALLOWED=NO
+          done

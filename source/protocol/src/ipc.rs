@@ -1,5 +1,4 @@
 use {
-    crate::StartRequest,
     schemars::JsonSchema,
     serde::{
         Deserialize,
@@ -9,11 +8,11 @@ use {
 
 glove::reqresp!(pub content_ipc {
     ScanPage(ScanPage) => PageScan,
-    StartLogin(StartLogin) => StartLoginResp,
 });
 
 glove::reqresp!(pub background_ipc {
     PageDescription(PageDescription) =>(),
+    StartLogin(StartLogin) =>(),
 });
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug)]
@@ -74,13 +73,9 @@ pub struct ScanPage {}
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct StartLogin {
-    pub body: StartRequest,
-    pub start_url: String,
-}
-
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug)]
-#[serde(deny_unknown_fields)]
-pub struct StartLoginResp {
-    pub body: String,
-    pub status: u16,
+    pub initiate_login_url: String,
+    pub issuer: String,
+    pub provider_origins: Vec<String>,
+    pub rp_origin: String,
+    pub tab_id: f64,
 }

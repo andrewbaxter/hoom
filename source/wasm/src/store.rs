@@ -9,7 +9,7 @@ use {
     wasm_bindgen::JsValue,
 };
 
-const STORAGE_KEY: &str = "store_v2";
+const STORAGE_KEY: &str = "store_v3";
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 pub struct ContainerUsage {
@@ -45,24 +45,21 @@ pub struct Store {
 }
 
 impl Store {
-    pub fn find(&self, provider_origin: &str, account_id: &str) -> Option<usize> {
-        return self
-            .provider_accounts
-            .iter()
-            .position(|a| a.provider_origin == provider_origin && a.account_id == account_id);
+    pub fn find(&self, issuer: &str, account_id: &str) -> Option<usize> {
+        return self.provider_accounts.iter().position(|a| a.issuer == issuer && a.account_id == account_id);
     }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct StoredProviderAccount {
     pub account_id: String,
+    pub authorization_endpoints: Vec<String>,
     #[serde(default)]
     pub display_name: Option<String>,
     #[serde(default)]
     pub icon_data_url: Option<String>,
-    #[serde(default)]
-    pub oidc_discovery_url: Option<String>,
-    pub provider_origin: String,
+    pub issuer: String,
+    pub open_registration_supported: bool,
     #[serde(default)]
     pub usage_by_container_id: HashMap<String, ContainerUsage>,
 }
@@ -75,6 +72,6 @@ impl StoredProviderAccount {
         if !self.account_id.is_empty() {
             return self.account_id.clone();
         }
-        return self.provider_origin.clone();
+        return self.issuer.clone();
     }
 }

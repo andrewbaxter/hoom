@@ -29,6 +29,7 @@ def prune(elem, keep):
 
 def main():
     logo_path, out_dir = sys.argv[1], sys.argv[2]
+    sizes = [int(v) for v in sys.argv[3].split(",")] if len(sys.argv) > 3 else SIZES
     ET.register_namespace("", SVG_NS)
     ET.register_namespace("inkscape", INKSCAPE_NS)
     root = ET.parse(logo_path).getroot()
@@ -64,7 +65,7 @@ def main():
         root.set("width", str(side))
         root.set("height", str(side))
         for name, opacity in VARIANTS.items():
-            for size in SIZES:
+            for size in sizes:
                 variant = copy.deepcopy(root)
                 variant_icon = next(
                     e for e in variant.iter() if e.get("{" + INKSCAPE_NS + "}label") == ICON_LABEL

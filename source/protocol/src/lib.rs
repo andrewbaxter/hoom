@@ -15,16 +15,21 @@ pub const META_NAME_PROVIDER_ACCOUNT: &str = "hoom-provider-account";
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 pub struct LoginMeta {
+    pub initiate_login_uri: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub open: bool,
     #[serde(default)]
     pub providers: Vec<String>,
-    pub start: String,
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
 pub struct OpenidConfiguration {
     pub authorization_endpoint: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub client_id_metadata_document_supported: bool,
+    pub issuer: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub registration_endpoint: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
@@ -35,24 +40,5 @@ pub struct ProviderAccountMeta {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub oidc_discovery_url: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub provider_origin: Option<String>,
-}
-
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
-pub struct StartError {
-    pub error: String,
-}
-
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
-pub struct StartRequest {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub oidc_discovery_url: Option<String>,
-    pub provider: String,
-}
-
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
-pub struct StartResponse {
-    pub authorization_url: String,
+    pub issuer: Option<String>,
 }

@@ -18,13 +18,7 @@
         "null"
       ]
     },
-    "oidc_discovery_url": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "provider_origin": {
+    "issuer": {
       "type": [
         "string",
         "null"

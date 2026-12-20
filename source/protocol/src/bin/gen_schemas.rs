@@ -3,9 +3,6 @@ use {
         LoginMeta,
         OpenidConfiguration,
         ProviderAccountMeta,
-        StartError,
-        StartRequest,
-        StartResponse,
     },
     schemars::schema_for,
     std::{
@@ -27,9 +24,6 @@ fn main() {
     ) in [
         ("provider_account_meta", schema_for!(ProviderAccountMeta)),
         ("login_meta", schema_for!(LoginMeta)),
-        ("start_request", schema_for!(StartRequest)),
-        ("start_response", schema_for!(StartResponse)),
-        ("start_error", schema_for!(StartError)),
         ("openid_configuration", schema_for!(OpenidConfiguration)),
     ] {
         let path = schema_dir.join(format!("{}.json", name));

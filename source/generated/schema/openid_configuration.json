@@ -5,9 +5,22 @@
   "properties": {
     "authorization_endpoint": {
       "type": "string"
+    },
+    "client_id_metadata_document_supported": {
+      "type": "boolean"
+    },
+    "issuer": {
+      "type": "string"
+    },
+    "registration_endpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "required": [
-    "authorization_endpoint"
+    "authorization_endpoint",
+    "issuer"
   ]
 }

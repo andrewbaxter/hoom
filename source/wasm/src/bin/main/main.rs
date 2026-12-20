@@ -43,23 +43,21 @@ fn main() {
                                 .flat_map(|u| u.last_used_ms_by_rp_origin.keys())
                                 .collect::<std::collections::HashSet<_>>()
                                 .len() {
-                                0 => account.provider_origin.clone(),
-                                n => msg::options_account_used(&account.provider_origin, n),
+                                0 => account.issuer.clone(),
+                                n => msg::options_account_used(&account.issuer, n),
                             },
                         });
                         button_async(&row.delete, &err_slot, {
-                            let provider_origin = account.provider_origin.clone();
+                            let issuer = account.issuer.clone();
                             let account_id = account.account_id.clone();
                             move || {
-                                let provider_origin = provider_origin.clone();
+                                let issuer = issuer.clone();
                                 let account_id = account_id.clone();
                                 return async move {
                                     let mut store = store::load().await?;
                                     store
                                         .provider_accounts
-                                        .retain(
-                                            |a| !(a.provider_origin == provider_origin && a.account_id == account_id),
-                                        );
+                                        .retain(|a| !(a.issuer == issuer && a.account_id == account_id));
                                     store::save(&store).await?;
                                     show();
                                     return Ok(());
@@ -126,6 +124,38 @@ fn main() {
         }
 
         show();
+    } else if path.ends_with("/blocked.html") {
+        let params =
+            web_sys::UrlSearchParams::new_with_str(
+                &gloo::utils::window().location().search().unwrap_or_default(),
+            ).unwrap();
+        let param = |k: &str| params.get(k).unwrap_or_default();
+        set_root(vec![style_export::cont_root(style_export::ContRootArgs {
+            popup: false,
+            children: vec![
+                style_export::cont_view_body(
+                    style_export::ContViewBodyArgs {
+                        children: vec![style_export::cont_section(style_export::ContSectionArgs {
+                            title: msg::blocked_title(),
+                            children: vec![
+                                notice(
+                                    &msg::blocked_notice(
+                                        &param("rp_origin"),
+                                        &param("blocked_url"),
+                                        &param("issuer"),
+                                    ),
+                                ),
+                            ],
+                        }).root],
+                    },
+                ).root,
+            ],
+        }).root]);
+        let document = gloo::utils::document();
+        if let Some(root) = document.document_element() {
+            _ = root.set_attribute("lang", &msg::locale());
+        }
+        document.set_title(&msg::blocked_title());
     } else {
         popup::show();
     }
