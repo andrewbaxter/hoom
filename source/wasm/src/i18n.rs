@@ -1,5 +1,8 @@
 use {
-    crate::msg,
+    crate::{
+        ext,
+        msg,
+    },
     js_sys::Reflect,
     wasm_bindgen::{
         JsCast,
@@ -8,7 +11,7 @@ use {
 };
 
 pub fn i18n_message(key: &str, subs: &[&str]) -> String {
-    let Ok(browser) = Reflect::get(&js_sys::global(), &JsValue::from_str("browser")) else {
+    let Ok(browser) = Reflect::get(&ext::global(), &JsValue::from_str("browser")) else {
         return String::new();
     };
     let Ok(i18n) = Reflect::get(&browser, &JsValue::from_str("i18n")) else {

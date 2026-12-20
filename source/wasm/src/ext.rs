@@ -8,9 +8,16 @@ use {
     wasm_bindgen::{
         JsCast,
         JsValue,
+        prelude::wasm_bindgen,
     },
     wasm_bindgen_futures::JsFuture,
 };
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(thread_local_v2, js_name = globalThis)]
+    static GLOBAL_THIS: JsValue;
+}
 
 pub async fn browser_call(path: &[&str], args: &[JsValue]) -> Result<JsValue, String> {
     fn get(o: &JsValue, p: &str) -> Result<JsValue, String> {
@@ -21,7 +28,7 @@ pub async fn browser_call(path: &[&str], args: &[JsValue]) -> Result<JsValue, St
         return Ok(v);
     }
 
-    let mut this = get(&js_sys::global(), "browser")?;
+    let mut this = get(&global(), "browser")?;
     let mut f = this.clone();
     for p in path {
         this = f;
@@ -52,6 +59,10 @@ pub fn from_js<T: DeserializeOwned>(v: &JsValue) -> Result<T, String> {
         return Err("Got undefined, expected a value".to_string());
     }
     return v.into_serde().map_err(|e| format!("Error converting from JS: {}", e));
+}
+
+pub fn global() -> JsValue {
+    return GLOBAL_THIS.with(JsValue::clone);
 }
 
 pub fn js_err(prefix: &str, e: JsValue) -> String {

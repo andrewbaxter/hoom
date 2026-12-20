@@ -557,7 +557,7 @@ pub fn show() {
         return Ok(vec![section]) as Result<_, String>;
     })] }).root;
     set_root(vec![style_export::cont_root(style_export::ContRootArgs {
-        popup: true,
+        popup: !gloo::utils::window().navigator().user_agent().unwrap_or_default().contains("Android"),
         children: vec![body],
     }).root]);
     if let Some(root) = gloo::utils::document().document_element() {

@@ -28,6 +28,7 @@ web-sys = { version = "0.3", features = [
     "Location",
     "MutationObserver",
     "MutationObserverInit",
+    "Navigator",
     "RequestCredentials",
     "Url",
     "UrlSearchParams",

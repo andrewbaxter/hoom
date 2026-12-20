@@ -264,7 +264,7 @@ pub fn on_navigation_error(details: JsValue) {
         if details.frame_id != 0 {
             return Ok(());
         }
-        let Some(policing) = end_policing(details.tab_id).await? else {
+        let Some(policing) = load_policing(details.tab_id).await? else {
             return Ok(());
         };
         let origin = verify::secure_origin(&details.url).ok();
@@ -272,6 +272,7 @@ pub fn on_navigation_error(details: JsValue) {
             origin.as_ref().is_some_and(|o| policing.provider_origins.contains(o)) {
             return Ok(());
         }
+        end_policing(details.tab_id).await?;
         let page =
             ext::browser_call(&["runtime", "getURL"], &[JsValue::from_str("blocked.html")])
                 .await?

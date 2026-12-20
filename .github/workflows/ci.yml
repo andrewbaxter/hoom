@@ -63,6 +63,7 @@ jobs:
         with:
           nix_path: nixpkgs=https://github.com/NixOS/nixpkgs/archive/f3a73bcf5d1c5b75a66cf35a48957e30d41d647a.tar.gz
       - run: cd source && ./build_ext_release.sh
+      - run: source/tests/test_desktop.sh
       - run: |
           mkdir safari-build
           cp -rL --no-preserve=mode source/built_ext/safari source/built_ext/safari_app_icon safari-build/

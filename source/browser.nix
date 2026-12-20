@@ -109,7 +109,7 @@ pkgs.runCommand "hoom-browser" { } ''
   (cd src/wasm/prestatic && ${pkgs.typescript}/bin/tsc -p .)
 
   ${pkgs.coreutils}/bin/mkdir -p static/fonts
-  (cd src/wasm/prestatic && hoj_cp background.js compat.js content.js style.js style_reset.css popup.html options.html blocked.html _locales ../../../static/)
+  (cd src/wasm/prestatic && hoj_cp background.js compat.js content.js main_init.js style.js style_reset.css popup.html options.html blocked.html _locales ../../../static/)
   for dir in static/_locales/*; do
     locale=$(${pkgs.coreutils}/bin/basename "$dir" | ${pkgs.coreutils}/bin/tr _ -)
     ${pkgs.coreutils}/bin/printf '{"locale": {"message": "%s"}}' "$locale" > locale.json
