@@ -10,7 +10,6 @@ It's built around OIDC (the most common login protocol) and supports open login 
 Limitations:
 
 - Requires website support - see below. Note that this has built in shims for some identity providers like Google and Github, so you can use it today even without official support.
-- Safari doesn't allow extensions. So this only works on desktop and Android.
 
 In the long term, ideally, websites would have _no_ social login buttons to remove any chance of mis-login.
 
@@ -27,14 +26,14 @@ That's it!
 Add this tag to your website (the front page, what you see when you're logged out):
 
 ```html
-<meta name="hoom-login" content='{"providers":["https://accounts.example.com"],"start":"/auth/hoom/start"}'>
+<meta name="hoom-login" content='{"providers":["https://accounts.example.com"],"initiate_login_uri":"/oidc/initiate"}'>
 ```
 
 (content attribute spec [here](./source/generated/schema/login_meta.json))
 
-- `providers` (optional, default `[]`): A list of identity provider origins (see the next section) that can be used to log into this website. This is used to filter the choices the user sees in the popup, and provide suggestions for registering new providers.
+- `providers` (optional, default `[]`): A list of identity provider issuers (see the next section; origins for OAuth 2 providers) that can be used to log into this website. This is used to filter the choices the user sees in the popup, and provide suggestions for registering new providers.
 - `open` (optional, default `false`): Allow any provider that supports open login (like self hosted identity providers - see [OpenID Connect Dynamic Client Registration](https://openid.net/specs/openid-connect-registration-1_0.html)).
-- `start` (required): the login initiation endpoint - the auth endpoint on your site that you send users to to initiate the login
+- `initiate_login_uri` (required): your [third party login initiation](https://openid.net/specs/openid-connect-core-1_0.html#ThirdPartyInitiatedLogin) endpoint, on the same origin as the page. When the user picks an account, hoom navigates the tab to it with `iss` (the provider's issuer) and `login_hint` (the account) query parameters.
 
 ## If you run an identity provider, or maintain identity provider software
 
@@ -49,8 +48,7 @@ Once the user has logged in (e.g. for account management, or after an explicit "
 - `account_id` (required): The id for the account, or for the identity if the provider offers several per account. This is local to the provider. The extension passes it to the provider as `login_hint` at sign-in.
 - `display_name` (optional): This is a human readable account name for the login popup.
 - `icon_url` (optional): An icon to show in the login menu for the account. Defaults to the page's `<link rel="icon">`, then `/favicon.ico`.
-- `provider_origin` (optional): The provider's origin, if it differs from the page's. Must be a bare origin (`https://host[:port]`, no path).
-- `oidc_discovery_url` (optional): the provider's OIDC discovery document, if it isn't at `<provider_origin>/.well-known/openid-configuration`.
+- `issuer` (optional): The provider's OIDC issuer, if it isn't the page's origin.
 
 # Relation to FedCM
 
